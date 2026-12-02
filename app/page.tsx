@@ -34,6 +34,8 @@ export default function Home() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [operation, setOperation] = useState<Operation | null>(null);
+  const [dismissedOperation, setDismissedOperation] =
+    useState<Operation | null>(null);
   const [amount, setAmount] = useState("");
   const [minutes, setMinutes] = useState("60");
   const [claim, setClaim] = useState("");
@@ -43,6 +45,12 @@ export default function Home() {
   const connected = useRef<Account | null>(null);
   const generation = useRef(0);
   const mounted = useRef(true);
+
+  useEffect(() => {
+    if (!operation) return;
+    const timer = setTimeout(() => setDismissedOperation(operation), 5000);
+    return () => clearTimeout(timer);
+  }, [operation]);
 
   const refresh = useCallback(
     async (claimsCursor = "0", listingsCursor = "0") => {
@@ -242,7 +250,7 @@ export default function Home() {
           {error}
         </p>
       )}
-      {operation && (
+      {operation && operation !== dismissedOperation && (
         <section aria-live="polite" className="operation">
           <strong>
             {operation.label}:{" "}
@@ -283,6 +291,17 @@ export default function Home() {
           )}
         </section>
       )}
+      {operation &&
+        operation === dismissedOperation &&
+        operation.state === "pending" &&
+        operation.hash && (
+          <button
+            className="secondary"
+            onClick={() => void confirm(operation.hash!, operation.label)}
+          >
+            Check confirmation
+          </button>
+        )}
       <section className="stats" aria-label="Chain balances">
         <article>
           <p>Wallet GNOT</p>
@@ -530,9 +549,6 @@ export default function Home() {
         </button>
       </section>
       <footer>
-        <p>
-          Realm: <code>{chain.realm}</code>
-        </p>
         <a href="https://www.adena.app/" target="_blank" rel="noreferrer">
           Get Adena
         </a>{" "}

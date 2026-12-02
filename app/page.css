@@ -34,6 +34,48 @@ p {
   flex-direction: column;
   gap: 10px;
 }
+.wallet-menu {
+  position: relative;
+}
+button.wallet-connect {
+  border-radius: 12px;
+  padding: 12px 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+button.wallet-address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: #252b32;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.wallet-chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+button.wallet-disconnect {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 1;
+  white-space: nowrap;
+  background: #f5f7f5;
+  color: #205536;
+  border: 1px solid #1e6844;
+  border-radius: 12px;
+  padding: 12px 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
 code {
   font-size: 0.875rem;
   overflow-wrap: anywhere;
@@ -68,6 +110,19 @@ a:focus-visible {
   background: #e1eee4;
   border-radius: 9px;
   margin: 30px 0;
+}
+.operation {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  width: min(400px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  margin: 0;
+  box-shadow: 0 4px 16px #0002;
 }
 .error {
   padding: 16px;
@@ -156,8 +211,13 @@ td {
 }
 td button {
   font-size: 0.875rem;
-  padding: 8px 12px;
-  margin: 3px;
+  padding: 6px 12px;
+  margin: 0;
+  vertical-align: middle;
+}
+td:has(button) {
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 footer {
   padding: 20px 0;

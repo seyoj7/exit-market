@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:chain": "node tests/scripts/test-chain.mjs",
-    "test:realm": "node tests/scripts/test-realm.mjs"
+    "test:chain": "node scripts/test-chain.mjs",
+    "test:realm": "node scripts/test-realm.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

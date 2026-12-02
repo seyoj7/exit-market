@@ -13,13 +13,16 @@ export default function Wallet({ busy, onAccountChange }: WalletProps) {
   const [account, setAccount] = useState<Account | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const current = useRef<Account | null>(null);
   const mounted = useRef(true);
   const establishing = useRef(false);
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -48,14 +51,18 @@ export default function Wallet({ busy, onAccountChange }: WalletProps) {
           onAccountChange(null);
           setError(e instanceof Error ? e.message : "Wallet disconnected.");
         }
-      } finally { checking = false; }
+      } finally {
+        checking = false;
+      }
     };
     const changed = () => {
       // Clear the page's previous account and reads before checking Adena.
       onAccountChange(null);
       void check(true);
     };
-    const focused = () => { void check(); };
+    const focused = () => {
+      void check();
+    };
     window.addEventListener("ADENA_CHANGED_ACCOUNT", changed);
     window.addEventListener("ADENA_CHANGED_NETWORK", changed);
     window.addEventListener("focus", focused);
@@ -76,7 +83,9 @@ export default function Wallet({ busy, onAccountChange }: WalletProps) {
     setError("");
     try {
       if (!window.adena)
-        throw new Error("Adena is unavailable. Install the browser extension, unlock it, and reload this page.");
+        throw new Error(
+          "Adena is unavailable. Install the browser extension, unlock it, and reload this page.",
+        );
       const next = await connectWallet(window.adena);
       if (!mounted.current) return;
       current.current = next;
@@ -95,23 +104,47 @@ export default function Wallet({ busy, onAccountChange }: WalletProps) {
     if (busy) return;
     current.current = null;
     setAccount(null);
+    setMenuOpen(false);
     setError("");
     onAccountChange(null);
   }
   return (
     <div className="wallet">
-      <button onClick={() => void connect()} disabled={connecting || Boolean(account)}>
-        {connecting ? "Connecting..." : account ? "Adena connected" : "Connect Adena"}
-      </button>
-      {account && (
-        <>
-          <code>{account.address}</code>
-          <button className="secondary" disabled={busy} onClick={disconnect}>
-            Disconnect from app
+      {account ? (
+        <div className="wallet-menu">
+          <button
+            className="wallet-address"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-haspopup="true"
+          >
+            {account.address.slice(0, 5)}...{account.address.slice(-4)}{" "}
+            <span className="wallet-chevron" aria-hidden="true" />
           </button>
-        </>
+          {menuOpen && (
+            <button
+              className="wallet-disconnect"
+              disabled={busy}
+              onClick={disconnect}
+            >
+              Disconnect
+            </button>
+          )}
+        </div>
+      ) : (
+        <button
+          className="wallet-connect"
+          onClick={() => void connect()}
+          disabled={connecting}
+        >
+          {connecting ? "Connecting..." : "Connect Adena"}
+        </button>
       )}
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
