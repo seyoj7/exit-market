@@ -1,0 +1,7 @@
+.agents
+.next
+.tools
+node_modules
+.env
+next-env.d.ts
+docs.txt
