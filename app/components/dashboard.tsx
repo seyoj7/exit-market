@@ -210,7 +210,7 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
       <header className="navbar">
         <div className="navbar-inner">
           <Link className="brand" href="/">
-            <img className="brand-logo" src="/favicon.ico" alt="" />
+            <img className="brand-logo" src="/Logo%20v2.png" alt="" />
             <span>
               EXIT<span className="brand-light">MARKET</span>
             </span>
