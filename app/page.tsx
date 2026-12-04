@@ -4,147 +4,182 @@ import "./page.css";
 export default function Home() {
   return (
     <div className="exit-overview">
-      <section className="exit-hero" aria-labelledby="overview-heading">
-        <div className="exit-hero-kicker">
-          <span /> LIQUIDITY FOR TIME-LOCKED GNOT
+      <section className="overview-hero" aria-labelledby="overview-heading">
+        <div className="overview-hero-copy">
+          <div className="overview-kicker">
+            <span /> THE CLAIM MARKET ON ONYX
+          </div>
+          <h1 id="overview-heading">
+            Locked GNOT.
+            <br />
+            <span>Open possibilities.</span>
+          </h1>
+          <p>
+            Your tokens have a maturity date. Your plans don&apos;t have to.
+            Sell part or all of your claim and let a new owner take it to
+            maturity.
+          </p>
+          <div className="overview-actions">
+            <Link
+              className="overview-button overview-button-primary"
+              href="/marketplace"
+            >
+              Find a claim <span aria-hidden="true">&#8599;</span>
+            </Link>
+            <Link className="overview-button" href="/create">
+              Create a lock <span aria-hidden="true">&#8594;</span>
+            </Link>
+          </div>
+          <div className="overview-hero-footnote">
+            Native GNOT. Transferable claims. Original maturity.
+          </div>
         </div>
-        <h1 id="overview-heading">
-          Trade the claim.
-          <br />
-          <em>Keep the maturity.</em>
-        </h1>
-        <p>
-          Plans change. Your options should too. ExitMarket lets you sell part
-          or all of a locked GNOT claim while the underlying tokens stay in
-          escrow until maturity.
-        </p>
-        <div className="exit-hero-actions">
-          <Link className="exit-button exit-primary" href="/marketplace">
-            Explore marketplace <span aria-hidden="true">&#8599;</span>
-          </Link>
-          <Link className="exit-button" href="/create">
-            Create a lock <span aria-hidden="true">&#8594;</span>
+        <figure
+          className="claim-diagram"
+          aria-labelledby="claim-diagram-caption"
+        >
+          <div className="diagram-topline">
+            <span>THE ANATOMY OF AN EXIT</span>
+            <span className="diagram-label">ILLUSTRATION</span>
+          </div>
+          <div className="diagram-ticket">
+            <div className="ticket-heading">
+              <span className="ticket-icon" aria-hidden="true">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <rect x="5" y="10" width="14" height="11" rx="3" />
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+                </svg>
+              </span>
+              <div>
+                <small>THE UNDERLYING ASSET</small>
+                <strong>GNOT in escrow</strong>
+              </div>
+              <span className="ticket-tag">LOCKED</span>
+            </div>
+            <div className="ticket-divider" />
+            <div className="ticket-detail">
+              <span>What changes hands?</span>
+              <strong>
+                The right to redeem <span aria-hidden="true">&#8599;</span>
+              </strong>
+            </div>
+          </div>
+          <div className="diagram-branches" aria-hidden="true">
+            <span />
+            <span />
+          </div>
+          <div className="diagram-owners">
+            <div className="diagram-owner diagram-owner-retained">
+              <span className="owner-marker" aria-hidden="true">
+                A
+              </span>
+              <small>RETAINED CLAIM</small>
+              <strong>You keep a portion.</strong>
+            </div>
+            <div className="diagram-owner diagram-owner-buyer">
+              <span className="owner-marker" aria-hidden="true">
+                B
+              </span>
+              <small>TRANSFERRED CLAIM</small>
+              <strong>A buyer takes the rest.</strong>
+            </div>
+          </div>
+          <figcaption id="claim-diagram-caption">
+            <span className="diagram-endpoint" aria-hidden="true" />
+            <div>
+              <strong>Same escrow. Same maturity.</strong>
+              <span>Ownership can split. The lock stays intact.</span>
+            </div>
+          </figcaption>
+        </figure>
+      </section>
+
+      <div className="overview-principles" aria-label="Protocol principles">
+        <span>Built on Onyx testnet</span>
+        <span>Full or partial transfers</span>
+        <span>Fixed-price listings</span>
+        <span>No interest created</span>
+      </div>
+
+      <section className="overview-process" aria-labelledby="process-heading">
+        <div className="overview-process-intro">
+          <div className="overview-kicker">FROM DEPOSIT TO REDEMPTION</div>
+          <h2 id="process-heading">
+            One lock.
+            <br />
+            More than one path.
+          </h2>
+          <p>
+            Keep your claim until maturity, or offer it to someone ready to
+            wait.
+          </p>
+          <Link href="/claims">
+            Manage your claims <span aria-hidden="true">&#8594;</span>
           </Link>
         </div>
-        <div className="exit-proof">
-          <span>
-            <b aria-hidden="true">&#10003;</b> Native GNOT escrow
-          </span>
-          <i />
-          <span>
-            <b aria-hidden="true">&#10003;</b> Partial claim transfers
-          </span>
-          <i />
-          <span>
-            <b aria-hidden="true">&#10003;</b> Onyx testnet
-          </span>
+        <div className="overview-process-list">
+          <article>
+            <span className="process-number">01</span>
+            <div>
+              <h3>Set your timeline</h3>
+              <p>
+                Deposit native GNOT and choose a duration. The contract holds
+                your tokens and creates a claim for your wallet.
+              </p>
+            </div>
+            <span className="process-tag">LOCK</span>
+          </article>
+          <article>
+            <span className="process-number">02</span>
+            <div>
+              <h3>Choose your exit</h3>
+              <p>
+                List an unreserved portion at your asking price. When it sells,
+                the buyer pays you and receives that portion of the claim.
+              </p>
+            </div>
+            <span className="process-tag">TRADE</span>
+          </article>
+          <article>
+            <span className="process-number">03</span>
+            <div>
+              <h3>Meet at maturity</h3>
+              <p>
+                Each current owner redeems their unreserved claim after the
+                original maturity. Trading never restarts the clock.
+              </p>
+            </div>
+            <span className="process-tag">REDEEM</span>
+          </article>
         </div>
       </section>
-      <section className="exit-workflow" aria-labelledby="workflow-heading">
-        <div className="exit-intro">
-          <div className="exit-eyebrow">WORKFLOW &amp; LIFECYCLE</div>
-          <h2 id="workflow-heading">How it works</h2>
+
+      <section className="overview-start" aria-labelledby="start-heading">
+        <div className="overview-start-copy">
+          <span className="overview-kicker">WHAT'S YOUR NEXT MOVE?</span>
+          <h2 id="start-heading">Take the other side of time.</h2>
           <p>
-            Lock GNOT, choose when to access liquidity, and redeem your claim
-            when it matures.
+            Browse claims from sellers who want liquidity today, or create a
+            lock of your own.
           </p>
         </div>
-        <div className="exit-steps">
-          <article className="exit-step">
-            <div className="exit-step-header">
-              <span className="exit-number">01</span>
-              <span className="exit-tag">LOCK</span>
-            </div>
-            <h3>Create your claim</h3>
-            <p>
-              Choose an amount and duration. Your GNOT goes into contract
-              escrow, and you receive a claim to redeem it at maturity.
-            </p>
-            <div className="exit-step-footer">
-              <span>Wallet signed</span>
-              <b>Onyx testnet</b>
-            </div>
-          </article>
-          <article className="exit-step">
-            <div className="exit-step-header">
-              <span className="exit-number">02</span>
-              <span className="exit-tag">TRADE</span>
-            </div>
-            <h3>Keep your options open</h3>
-            <p>
-              List part or all of your claim at an asking price you choose. A
-              buyer pays you GNOT and receives the listed claim amount.
-            </p>
-            <div className="exit-step-footer">
-              <span>Partial or full</span>
-              <b>Fixed-price listings</b>
-            </div>
-          </article>
-          <article className="exit-step">
-            <div className="exit-step-header">
-              <span className="exit-number">03</span>
-              <span className="exit-tag">REDEEM</span>
-            </div>
-            <h3>Redeem at maturity</h3>
-            <p>
-              The current claim owner redeems the escrowed GNOT when the lock
-              expires. Trading a claim never changes its maturity.
-            </p>
-            <div className="exit-step-footer">
-              <span>Chain-time maturity</span>
-              <b>Owner-only redemption</b>
-            </div>
-          </article>
-        </div>
-      </section>
-      <section className="exit-settlement" aria-labelledby="settlement-heading">
-        <div className="exit-settlement-copy">
-          <div className="exit-eyebrow">OWNERSHIP CHANGES. MATURITY STAYS.</div>
-          <h2 id="settlement-heading">A clear path from lock to liquidity.</h2>
-          <p>
-            A sale transfers the right to redeem a claim. The buyer pays the
-            seller, while the tokens backing the claim remain in escrow until
-            the original maturity.
-          </p>
-        </div>
-        <div className="exit-outcomes">
-          <article>
-            <div className="exit-outcome-top">
-              <span>01 / BEFORE MATURITY</span>
-              <b>TRADE</b>
-            </div>
-            <h3>Access liquidity</h3>
-            <p>Sell an eligible claim to a buyer at your listed price.</p>
-            <div className="exit-outcome-bottom">
-              Claim transferred <span>GNOT TO SELLER</span>
-            </div>
-          </article>
-          <article>
-            <div className="exit-outcome-top">
-              <span>02 / AT MATURITY</span>
-              <b>REDEEM</b>
-            </div>
-            <h3>Collect the principal</h3>
-            <p>The current owner redeems their unreserved claim amount.</p>
-            <div className="exit-outcome-bottom">
-              Escrow released <span>GNOT TO OWNER</span>
-            </div>
-          </article>
-        </div>
-      </section>
-      <section className="exit-bottom">
-        <div>
-          <div className="exit-eyebrow">YOUR CLAIM. YOUR NEXT MOVE.</div>
-          <h2>Ready to put your GNOT to work?</h2>
-          <p>Connect Adena to create a lock or manage your existing claims.</p>
-        </div>
-        <Link className="exit-button exit-primary" href="/claims">
-          Go to my claims <span aria-hidden="true">&#8599;</span>
+        <Link
+          className="overview-button overview-button-primary"
+          href="/marketplace"
+        >
+          Explore marketplace <span aria-hidden="true">&#8599;</span>
         </Link>
       </section>
-      <p className="exit-testnet-note">
-        ExitMarket runs on Onyx testnet. Use test GNOT only. No interest is
-        created; transactions may require gas and storage deposits.
+      <p className="overview-testnet">
+        Onyx testnet / Test GNOT only. No interest is created. Transactions may
+        require gas and storage deposits.
       </p>
     </div>
   );
