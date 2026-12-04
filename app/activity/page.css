@@ -1,6 +1,35 @@
 .activity-page {
   padding-bottom: 40px;
 }
+.activity-refresh,
+.activity-pagination button {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 10px 13px;
+}
+.activity-refresh {
+  flex-shrink: 0;
+}
+.activity-pagination {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  border-top: 1px solid var(--border);
+}
+.activity-history-status,
+.activity-history-error {
+  padding: 16px 24px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.activity-history-error {
+  color: var(--danger);
+}
 .activity-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -31,10 +60,26 @@
   color: var(--text-muted);
 }
 .activity-panel {
+  display: flex;
+  flex-direction: column;
+  height: 900px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
+}
+.activity-panel-heading,
+.activity-filters,
+.activity-panel-footer {
+  flex-shrink: 0;
+}
+.activity-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 .activity-panel-heading {
   display: flex;
@@ -53,15 +98,6 @@
   font-size: 11px;
   line-height: 1.7;
   margin-top: 8px;
-}
-.activity-session-tag {
-  color: var(--text-secondary);
-  background: var(--field);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px 10px;
-  font-size: 10px;
-  white-space: nowrap;
 }
 .activity-filters {
   display: flex;
@@ -88,17 +124,18 @@
 }
 .activity-entry {
   display: flex;
-  gap: 16px;
-  padding: 25px 24px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 24px;
   border-bottom: 1px solid var(--border);
 }
 .activity-entry:last-child {
   border-bottom: 0;
 }
 .activity-state-icon {
-  width: 39px;
-  height: 39px;
-  border-radius: 11px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   display: grid;
   place-items: center;
   flex: none;
@@ -120,7 +157,7 @@
 .activity-state {
   display: inline-flex;
   border-radius: 20px;
-  padding: 6px 10px;
+  padding: 4px 8px;
   font-size: 10px;
   white-space: nowrap;
 }
@@ -139,49 +176,41 @@
   color: var(--danger);
 }
 .activity-entry time {
-  display: block;
   color: var(--text-muted);
   font-size: 10px;
-  margin-top: 8px;
+}
+.activity-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 6px;
 }
 .activity-hash {
-  margin-top: 16px;
-  padding: 12px;
-  background: var(--field);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-}
-.activity-hash > span {
-  display: block;
-  color: var(--text-muted);
-  font-size: 8px;
-  letter-spacing: 1px;
-  margin-bottom: 7px;
-}
-.activity-hash code {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-secondary);
-  overflow-wrap: anywhere;
 }
-.activity-block,
+.activity-block {
+  font-size: 10px;
+  color: var(--text-muted);
+}
 .activity-explanation {
   font-size: 11px;
   line-height: 1.7;
   color: var(--text-muted);
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .activity-error {
   font-size: 11px;
   line-height: 1.7;
   color: var(--danger);
-  margin-top: 12px;
+  margin-top: 8px;
   overflow-wrap: anywhere;
 }
 .activity-entry-actions {
   display: flex;
   gap: 12px;
   align-items: center;
-  margin-top: 14px;
 }
 .activity-entry-actions:empty {
   display: none;
@@ -193,7 +222,7 @@
   color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
-  padding: 10px 13px;
+  padding: 6px 10px;
 }
 .activity-entry-actions a {
   color: var(--text-secondary);
@@ -264,7 +293,7 @@
     padding: 20px 18px;
     align-items: flex-start;
   }
-  .activity-session-tag {
+  .activity-refresh {
     font-size: 9px;
   }
   .activity-filters {
@@ -276,8 +305,8 @@
     font-size: 10px;
   }
   .activity-entry {
-    padding: 22px 18px;
-    gap: 12px;
+    padding: 12px 18px;
+    gap: 10px;
   }
   .activity-entry-heading {
     align-items: flex-start;

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
+    "test:activity": "node --conditions=react-server --test tests/unit/activity.test.ts",
     "test:chain": "node scripts/test-chain.mjs",
     "test:realm": "node scripts/test-realm.mjs"
   },

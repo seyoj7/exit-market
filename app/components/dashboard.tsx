@@ -36,6 +36,8 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [operation, updateOperation] = useState<Operation | null>(null);
   const [operations, setOperations] = useState<Operation[]>([]);
+  const [activityRestored, setActivityRestored] = useState(false);
+  const activityStorageKey = `exitmarket:pending:${chain.id}:${chain.realm}`;
   const [checking, setChecking] = useState(false);
   const confirming = useRef(false);
   const operationInfo = useRef<Pick<
@@ -45,9 +47,10 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
 
   function setOperation(
     next: Omit<Operation, "id" | "account" | "submittedAt">,
+    info = operationInfo.current,
   ) {
-    if (!operationInfo.current) return;
-    const updated = { ...operationInfo.current, ...next };
+    if (!info) return;
+    const updated = { ...info, ...next };
     updateOperation(updated);
     setOperations((previous) => [
       updated,
@@ -60,6 +63,56 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
   const connected = useRef<Account | null>(null);
   const generation = useRef(0);
   const mounted = useRef(true);
+
+  useEffect(() => {
+    try {
+      const stored: unknown = JSON.parse(
+        localStorage.getItem(activityStorageKey) || "[]",
+      );
+      if (Array.isArray(stored)) {
+        const restored = stored.filter(
+          (item): item is Operation =>
+            item &&
+            typeof item === "object" &&
+            item.state === "pending" &&
+            typeof item.id === "string" &&
+            typeof item.label === "string" &&
+            typeof item.account === "string" &&
+            /^g1[023456789acdefghjklmnpqrstuvwxyz]{38}$/.test(item.account) &&
+            typeof item.hash === "string" &&
+            /^[A-Fa-f0-9]{64}$/.test(item.hash) &&
+            typeof item.submittedAt === "string" &&
+            Number.isFinite(Date.parse(item.submittedAt)),
+        );
+        setOperations((previous) => [
+          ...previous,
+          ...restored.filter(
+            (entry) =>
+              !previous.some(
+                (item) => item.id === entry.id || item.hash === entry.hash,
+              ),
+          ),
+        ]);
+      }
+    } catch {
+      /* History remains available when browser storage is disabled. */
+    }
+    setActivityRestored(true);
+  }, [activityStorageKey]);
+
+  useEffect(() => {
+    if (!activityRestored) return;
+    try {
+      localStorage.setItem(
+        activityStorageKey,
+        JSON.stringify(
+          operations.filter((item) => item.state === "pending" && item.hash),
+        ),
+      );
+    } catch {
+      /* Pending requests can still be tracked for this session. */
+    }
+  }, [operations, activityRestored, activityStorageKey]);
 
   useEffect(() => {
     if (!operation) return;
@@ -119,6 +172,12 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
 
   async function confirm(hash: string, label: string) {
     if (confirming.current) return;
+    const target =
+      operations.find(
+        (item) =>
+          item.hash === hash && item.account === connected.current?.address,
+      ) ?? operationInfo.current;
+    if (!target) return;
     confirming.current = true;
     setChecking(true);
     try {
@@ -126,37 +185,46 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
         const result = await api(new URLSearchParams({ hash }));
         if (result.status === "confirmed" || result.status === "failed") {
           busy.current = false;
-          setOperation({
-            label,
-            state: result.status,
-            hash,
-            height: result.height,
-            error:
-              result.status === "failed"
-                ? result.log || "Transaction execution failed."
-                : undefined,
-          });
+          setOperation(
+            {
+              label,
+              state: result.status,
+              hash,
+              height: result.height,
+              error:
+                result.status === "failed"
+                  ? result.log || "Transaction execution failed."
+                  : undefined,
+            },
+            target,
+          );
           await refresh();
           return;
         }
         await new Promise((resolve) => setTimeout(resolve, 3000));
       }
       if (mounted.current)
-        setOperation({
-          label,
-          state: "pending",
-          hash,
-          error:
-            "Inclusion is not confirmed yet. Check status before submitting again.",
-        });
+        setOperation(
+          {
+            label,
+            state: "pending",
+            hash,
+            error:
+              "Inclusion is not confirmed yet. Check status before submitting again.",
+          },
+          target,
+        );
     } catch (e) {
       if (mounted.current)
-        setOperation({
-          label,
-          state: "pending",
-          hash,
-          error: `Confirmation unavailable: ${e instanceof Error ? e.message : "RPC failure"}. Check status before submitting again.`,
-        });
+        setOperation(
+          {
+            label,
+            state: "pending",
+            hash,
+            error: `Confirmation unavailable: ${e instanceof Error ? e.message : "RPC failure"}. Check status before submitting again.`,
+          },
+          target,
+        );
     } finally {
       confirming.current = false;
       if (mounted.current) setChecking(false);
@@ -294,7 +362,7 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
                       : isCreate
                         ? "Lock testnet GNOT and create a transferable claim."
                         : isActivity
-                          ? "Track wallet approvals and transactions from this session."
+                          ? "Track wallet approvals and your ExitMarket transaction history."
                           : "Unlock flexibility from your locked assets. Trade claims, access liquidity, and stay in control."}
                 </p>
               </div>

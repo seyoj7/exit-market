@@ -4,16 +4,8 @@ import { createContext, useContext } from "react";
 import type { Snapshot } from "@/types/chain";
 import type { Account, Action } from "@/app/lib/wallet";
 
-export type Operation = {
-  id: string;
-  account: string;
-  submittedAt: string;
-  label: string;
-  state: "signature" | "pending" | "confirmed" | "rejected" | "failed";
-  hash?: string;
-  height?: string;
-  error?: string;
-};
+import type { ActivityOperation as Operation } from "@/types/activity";
+export type { ActivityOperation as Operation } from "@/types/activity";
 
 export type MarketSession = {
   account: Account | null;
