@@ -4,8 +4,8 @@
 }
 .sidebar {
   width: 235px;
-  background: #fff;
-  border-right: 1px solid #e9ede6;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
   position: fixed;
   inset: 0 auto 0 0;
   padding: 31px 18px 22px;
@@ -29,25 +29,25 @@
   display: block;
   font-size: 8px;
   letter-spacing: 1.5px;
-  color: #97a196;
+  color: var(--text-muted);
   margin-top: 3px;
 }
 .brand-mark {
   display: grid;
   place-items: center;
-  background: #c6ed9a;
+  background: var(--accent-soft);
   width: 38px;
   height: 38px;
   border-radius: 12px;
   font-size: 25px;
-  color: #243a20;
+  color: var(--text);
 }
 .nav-label,
 .kicker {
   font-size: 10px;
   letter-spacing: 1.5px;
   font-weight: 800;
-  color: #8a9788;
+  color: var(--text-secondary);
 }
 .nav-label {
   margin: 58px 12px 16px;
@@ -60,7 +60,7 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  color: #798579;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
   padding: 13px 12px;
@@ -72,21 +72,21 @@
   text-align: center;
 }
 .side-nav a.active {
-  background: #eef6e9;
-  color: #365b2c;
+  background: var(--accent-soft);
+  color: var(--text);
 }
 .nav-arrow {
   margin-left: auto;
 }
 .sidebar-bottom {
   margin-top: auto;
-  background: #f3f7ef;
-  border: 1px solid #e8efe2;
+  background: var(--field);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px 14px;
 }
 .side-icon {
-  color: #6f9e58;
+  color: var(--text-secondary);
   font-size: 23px;
   margin-bottom: 13px;
 }
@@ -95,18 +95,18 @@
 }
 .sidebar-bottom p {
   font-size: 11px;
-  color: #899487;
+  color: var(--text-secondary);
   line-height: 1.6;
   margin: 8px 0 14px;
 }
 .sidebar-bottom a {
   font-size: 11px;
-  color: #497b39;
+  color: var(--text-secondary);
   font-weight: 700;
 }
 .side-network {
   font-size: 11px;
-  color: #718071;
+  color: var(--text-secondary);
   margin: 24px 7px 0;
   display: flex;
   align-items: center;
@@ -114,16 +114,16 @@
 }
 .side-network > span:last-child {
   margin-left: auto;
-  color: #d8e2d4;
+  color: var(--text-muted);
   font-size: 8px;
 }
 .status-dot {
   display: inline-block;
   width: 7px;
   height: 7px;
-  background: #8dca6a;
+  background: var(--accent-soft);
   border-radius: 50%;
-  box-shadow: 0 0 0 3px #e5f4dd;
+  box-shadow: 0 0 0 3px #00000033;
 }
 .workspace {
   margin-left: 235px;
@@ -132,8 +132,8 @@
 }
 .topbar {
   height: 76px;
-  background: #fff;
-  border-bottom: 1px solid #ebeee9;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -141,14 +141,14 @@
 }
 .breadcrumb {
   font-size: 12px;
-  color: #a0aaa0;
+  color: var(--text-muted);
 }
 .breadcrumb span {
   padding: 0 12px;
-  color: #d3d9d1;
+  color: var(--text-muted);
 }
 .breadcrumb strong {
-  color: #485548;
+  color: var(--text);
 }
 .header-actions {
   display: flex;
@@ -157,10 +157,10 @@
 }
 .network-pill,
 .subtle-pill {
-  border: 1px solid #e8ede5;
+  border: 1px solid var(--border);
   border-radius: 7px;
   padding: 10px 12px;
-  color: #667466;
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -174,8 +174,8 @@
 .wallet button,
 td button {
   border: 0;
-  background: #243d2b;
-  color: white;
+  background: var(--accent);
+  color: var(--text-muted);
   border-radius: 8px;
   padding: 12px 17px;
   font-size: 12px;
@@ -203,10 +203,10 @@ td button {
   right: 0;
   z-index: 5;
   white-space: nowrap;
-  background: white;
-  color: #243d2b;
-  box-shadow: 0 8px 30px #1e321e22;
-  border: 1px solid #e8ede5;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 30px #00000033;
+  border: 1px solid var(--border);
 }
 .wallet .error {
   position: absolute;
@@ -228,7 +228,7 @@ td button {
   margin-bottom: 30px;
 }
 .spark {
-  color: #75a35c;
+  color: var(--text-secondary);
   font-size: 15px;
   margin-right: 5px;
 }
@@ -241,19 +241,19 @@ td button {
 .page-heading h1 em {
   font-family: Georgia, serif;
   font-weight: 400;
-  color: #789e66;
+  color: var(--text-secondary);
 }
 .page-heading p,
 .section-heading p {
   font-size: 13px;
-  color: #8d998d;
+  color: var(--text-secondary);
   line-height: 1.6;
 }
 .refresh-button,
 .secondary {
-  background: #fff;
-  color: #5d6c5c;
-  border: 1px solid #e4eae1;
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 11px 15px;
   font-size: 11px;
@@ -265,8 +265,8 @@ td button {
   margin-right: 5px;
 }
 .overview-card {
-  background: #253e2d;
-  color: #fff;
+  background: var(--accent);
+  color: var(--text-muted);
   border-radius: 15px;
   overflow: hidden;
   position: relative;
@@ -284,9 +284,9 @@ td button {
   font-size: 9px;
   letter-spacing: 1.4px;
   font-weight: 700;
-  color: #c6e4bc;
-  background: #ffffff10;
-  border: 1px solid #ffffff1b;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
   padding: 8px 10px;
   border-radius: 5px;
 }
@@ -305,11 +305,11 @@ td button {
   font-family: Georgia, serif;
   font-weight: 400;
   font-style: italic;
-  color: #b7d9a4;
+  color: var(--text-muted);
 }
 .overview-top p {
   font-size: 12px;
-  color: #a9beaa;
+  color: var(--text-muted);
   margin-top: 12px;
 }
 .orbit-art {
@@ -321,7 +321,7 @@ td button {
 }
 .orbit {
   position: absolute;
-  border: 1px solid #a4cf8c55;
+  border: 1px solid var(--border);
   border-radius: 50%;
   inset: 20px;
   transform: rotate(-28deg) scaleY(0.58);
@@ -334,17 +334,17 @@ td button {
   inset: 76px;
   display: grid;
   place-items: center;
-  background: #c9efa5;
-  color: #28432b;
+  background: var(--accent-soft);
+  color: var(--text);
   font-size: 52px;
   border-radius: 50%;
   box-shadow:
-    0 0 0 15px #ffffff08,
-    0 0 0 35px #ffffff05;
+    0 0 0 15px #00000033,
+    0 0 0 35px #00000033;
 }
 .orbit-star {
   position: absolute;
-  color: #c3e8a9;
+  color: var(--text-muted);
   font-size: 24px;
 }
 .star-one {
@@ -358,17 +358,17 @@ td button {
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid #ffffff1c;
+  border-top: 1px solid var(--border);
 }
 .stats article {
   padding: 20px 34px 23px;
-  border-right: 1px solid #ffffff1c;
+  border-right: 1px solid var(--border);
 }
 .stats article:last-child {
   border: 0;
 }
 .stats article p {
-  color: #adc0aa;
+  color: var(--text-muted);
   font-size: 9px;
   letter-spacing: 1px;
   font-weight: 700;
@@ -384,12 +384,12 @@ td button {
 }
 .stats strong small {
   font-size: 11px;
-  color: #b5c9b0;
+  color: var(--text-muted);
   letter-spacing: 0;
 }
 .stats article > span {
   font-size: 10px;
-  color: #95ad96;
+  color: var(--text-muted);
 }
 .section-heading {
   display: flex;
@@ -404,20 +404,20 @@ td button {
   margin: 8px 0 5px;
 }
 .heading-dot {
-  color: #88bb6e;
+  color: var(--text-secondary);
 }
 .live-label {
   font-size: 10px;
-  color: #8d998d;
+  color: var(--text-secondary);
 }
 .live-label .status-dot {
   margin-right: 7px;
 }
 .market-card {
-  background: white;
-  border: 1px solid #e8ede6;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 3px 12px #263d2105;
+  box-shadow: 0 3px 12px #00000033;
 }
 .card-heading {
   padding: 22px 24px;
@@ -431,19 +431,19 @@ td button {
 }
 .card-heading p {
   font-size: 11px;
-  color: #9aa59a;
+  color: var(--text-muted);
   margin-top: 6px;
 }
 .count {
   font-size: 10px;
-  color: #729366;
-  background: #edf5e9;
+  color: var(--text-secondary);
+  background: var(--accent-soft);
   border-radius: 5px;
   padding: 4px 7px;
   margin-left: 5px;
 }
 .subtle-pill {
-  background: #fafbf9;
+  background: var(--field);
 }
 .table-wrap {
   overflow-x: auto;
@@ -455,8 +455,8 @@ table {
   font-size: 12px;
 }
 th {
-  background: #fafbf9;
-  color: #a1aca0;
+  background: var(--field);
+  color: var(--text-muted);
   font-size: 9px;
   letter-spacing: 0.8px;
   font-weight: 700;
@@ -465,13 +465,13 @@ th,
 td {
   padding: 14px 24px;
   white-space: nowrap;
-  border-bottom: 1px solid #f0f3ee;
+  border-bottom: 1px solid var(--border);
 }
 td {
-  color: #667366;
+  color: var(--text-secondary);
 }
 td strong {
-  color: #344334;
+  color: var(--text);
 }
 .asset-icon {
   display: inline-grid;
@@ -479,15 +479,15 @@ td strong {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: #edf5e9;
-  color: #6c9960;
+  background: var(--accent-soft);
+  color: var(--text-secondary);
   font-size: 18px;
   margin-right: 8px;
 }
 .status-badge {
   text-transform: capitalize;
-  background: #edf7e9;
-  color: #6b9e59;
+  background: var(--field);
+  color: var(--text-secondary);
   border-radius: 20px;
   padding: 6px 9px;
   font-size: 10px;
@@ -497,9 +497,9 @@ td button {
   font-size: 10px;
 }
 td button.secondary {
-  background: white;
-  color: #526b50;
-  border: 1px solid #e4eae1;
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
   margin-right: 5px;
 }
 .empty-state {
@@ -510,8 +510,8 @@ td button.secondary {
   display: grid;
   place-items: center;
   margin: 0 auto 13px;
-  background: #f1f7ee;
-  color: #86ae76;
+  background: var(--field);
+  color: var(--text-secondary);
   width: 44px;
   height: 44px;
   border-radius: 14px;
@@ -522,12 +522,12 @@ td button.secondary {
 }
 .empty-state p {
   font-size: 11px;
-  color: #a0aaa0;
+  color: var(--text-muted);
   margin: 8px 0 13px;
 }
 .empty-state a {
   font-size: 11px;
-  color: #6b995b;
+  color: var(--text-secondary);
   font-weight: 700;
 }
 .empty-state a span {
@@ -535,17 +535,17 @@ td button.secondary {
 }
 .card-footer {
   padding: 15px 24px;
-  border-top: 1px solid #f0f3ee;
+  border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #a1aba0;
+  color: var(--text-muted);
   font-size: 10px;
 }
 .text-button {
   border: 0;
   background: none;
-  color: #698460;
+  color: var(--text-secondary);
   font-weight: 700;
   font-size: 10px;
 }
@@ -556,28 +556,28 @@ td button.secondary {
 .notice {
   display: flex;
   gap: 12px;
-  background: #f0f5ec;
-  border: 1px solid #e6eee0;
+  background: var(--field);
+  border: 1px solid var(--border);
   border-radius: 9px;
   padding: 16px;
   margin: 28px 0;
-  color: #7c9076;
+  color: var(--text-secondary);
   font-size: 11px;
   line-height: 1.6;
 }
 .notice > span {
   font-size: 16px;
-  color: #7fa66e;
+  color: var(--text-secondary);
 }
 .notice strong {
-  color: #60765b;
+  color: var(--text-secondary);
   margin-right: 5px;
 }
 .error {
   padding: 14px;
-  background: #fff2ed;
-  color: #a94c36;
-  border: 1px solid #f5d5ca;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 12px;
   margin-bottom: 16px;
@@ -587,12 +587,12 @@ td button.secondary {
   right: 20px;
   bottom: 20px;
   z-index: 10;
-  background: white;
-  border: 1px solid #e2eadf;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
   width: min(400px, calc(100vw - 40px));
-  box-shadow: 0 10px 40px #1b351b22;
+  box-shadow: 0 10px 40px #00000033;
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -601,17 +601,17 @@ td button.secondary {
   margin-top: 8px;
 }
 .operation a {
-  color: #568449;
+  color: var(--text-secondary);
 }
 .operation button {
   margin-top: 10px;
 }
 footer {
-  border-top: 1px solid #e8ede6;
+  border-top: 1px solid var(--border);
   padding: 21px 0 28px;
   display: flex;
   justify-content: space-between;
-  color: #a2ada0;
+  color: var(--text-muted);
   font-size: 10px;
 }
 footer div {
@@ -619,11 +619,11 @@ footer div {
   gap: 22px;
 }
 footer a {
-  color: #7b8b78;
+  color: var(--text-secondary);
 }
 .footer-sep {
   padding: 0 8px;
-  color: #d3dbd0;
+  color: var(--text-muted);
 }
 @media (max-width: 1000px) {
   .sidebar {
@@ -651,7 +651,7 @@ footer a {
     padding: 15px;
     display: block;
     border-right: 0;
-    border-bottom: 1px solid #e9ede6;
+    border-bottom: 1px solid var(--border);
   }
   .app-shell {
     display: block;
@@ -783,8 +783,8 @@ footer a {
   width: 100%;
 }
 .navbar {
-  background: #fff;
-  border-bottom: 1px solid #e9ede6;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 .navbar-inner {
   max-width: 1440px;
@@ -806,7 +806,7 @@ footer a {
   flex: 1;
 }
 .main-nav a {
-  color: #798579;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
   padding: 12px 13px;
@@ -814,12 +814,12 @@ footer a {
   white-space: nowrap;
 }
 .main-nav a:hover {
-  color: #365b2c;
-  background: #f6f9f4;
+  color: var(--text);
+  background: var(--field);
 }
 .main-nav a.active {
-  background: #eef6e9;
-  color: #365b2c;
+  background: var(--accent-soft);
+  color: var(--text);
 }
 .navbar .header-actions {
   flex: none;
@@ -889,7 +889,6 @@ footer a {
   }
 }
 
-/* Keep the network indicator aligned with the wallet control. */
 .navbar .network-pill,
 .navbar .wallet-connect,
 .navbar .wallet-address {
@@ -919,4 +918,65 @@ footer a {
 }
 .refresh-button svg {
   flex: none;
+}
+
+/* Shared navigation and transaction surfaces. */
+.navbar {
+  background: var(--page);
+}
+.navbar .brand {
+  color: var(--text);
+}
+.main-nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.main-nav a:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+.main-nav a.active:hover {
+  color: var(--accent);
+}
+.wallet button,
+td button {
+  color: var(--accent-ink);
+}
+.wallet button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.wallet button.wallet-disconnect {
+  background: var(--surface-raised);
+  color: var(--text);
+  border-color: var(--border);
+}
+.wallet button.wallet-disconnect:hover {
+  background: var(--accent-soft);
+}
+.status-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.network-pill {
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+.error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.operation {
+  background: var(--surface-raised);
+  border-color: var(--border);
+}
+.operation strong {
+  color: var(--text);
+}
+.operation a,
+.spark {
+  color: var(--accent);
+}
+.refresh-button:hover:not(:disabled),
+button.secondary:hover:not(:disabled) {
+  background: var(--surface-raised);
 }

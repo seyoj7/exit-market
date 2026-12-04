@@ -4,7 +4,6 @@ import "./dashboard.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Wallet from "./wallet";
-import Marketplace from "./marketplace";
 import { MarketContext } from "./market-context";
 import type { Operation } from "./market-context";
 
@@ -384,16 +383,6 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
                 Check confirmation
               </button>
             )}
-          {isMarket && (
-            <Marketplace
-              snapshot={snapshot}
-              account={account}
-              loading={loading}
-              ready={ready}
-              submit={submit}
-              refresh={refresh}
-            />
-          )}
           <MarketContext.Provider
             value={{
               account,
