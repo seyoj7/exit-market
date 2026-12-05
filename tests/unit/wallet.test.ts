@@ -84,3 +84,13 @@ test("an account/network event during GetAccount aborts the stale signature requ
   await assert.rejects(request, /account changed/);
   assert.equal(signatures, 0);
 });
+
+test("negative discounts are rejected before requesting a wallet signature", async () => {
+  let signatures = 0;
+  const api = wallet({ DoContract: async () => { signatures++; return success({ hash }); } });
+  for (const [amount, price] of [["50000000", "55000000"], ["9007199254740992", "9007199254740993"]]) {
+    await assert.rejects(requestTransaction(api, address, { name: "CreateListing", claim: "1", amount, price }), /cannot exceed/);
+  }
+  assert.equal(signatures, 0);
+  assert.doesNotThrow(() => createCall(address, { name: "CreateListing", claim: "1", amount: "50000000", price: "50000000" }));
+});

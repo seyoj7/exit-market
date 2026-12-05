@@ -4,7 +4,12 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useMarketSession } from "../components/market-context";
 import "./page.css";
-import { formatGnot, positiveInteger, toUgnot } from "@/app/lib/amounts";
+import {
+  assertListingPrice,
+  formatGnot,
+  positiveInteger,
+  toUgnot,
+} from "@/app/lib/amounts";
 import type { Claim } from "@/types/chain";
 
 function date(value: string) {
@@ -77,6 +82,15 @@ function ClaimsContent({
         : c.status === "active"),
   );
   const hasData = Boolean(account && snapshot);
+  let priceAboveFace = false;
+  try {
+    priceAboveFace = BigInt(toUgnot(price)) > BigInt(toUgnot(amount));
+  } catch {
+    /* Incomplete input is validated on submission. */
+  }
+  const priceError = priceAboveFace
+    ? "Asking price cannot exceed the listed face amount (minimum discount: 0%)."
+    : "";
 
   function selectClaim(claim: Claim) {
     setClaimId(claim.id);
@@ -102,6 +116,7 @@ function ClaimsContent({
         throw new Error(
           "Face amount exceeds the unreserved amount of this claim.",
         );
+      assertListingPrice(face, ask);
       void submit(
         {
           name: "CreateListing",
@@ -410,7 +425,10 @@ function ClaimsContent({
                   required
                   value={amount}
                   disabled={!ready || !selected}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => {
+                    setAmount(e.target.value);
+                    setError("");
+                  }}
                 />
                 <span>GNOT</span>
               </span>
@@ -423,8 +441,12 @@ function ClaimsContent({
                   placeholder="0.00"
                   required
                   value={price}
+                  aria-invalid={priceAboveFace}
                   disabled={!ready || !selected}
-                  onChange={(e) => setPrice(e.target.value)}
+                  onChange={(e) => {
+                    setPrice(e.target.value);
+                    setError("");
+                  }}
                 />
                 <span>GNOT</span>
               </span>
@@ -435,9 +457,9 @@ function ClaimsContent({
                 <strong>{date(selected.maturity)}</strong>
               </div>
             )}
-            {error && (
+            {(priceError || error) && (
               <p className="claims-form-error" role="alert">
-                {error}
+                {priceError || error}
               </p>
             )}
             <p className="claims-form-help">
@@ -447,11 +469,11 @@ function ClaimsContent({
                   ? "Chain data is required to create a listing."
                   : eligible.length === 0
                     ? "Only active, unmatured claims with an unreserved balance can be listed."
-                    : "The face amount is reserved until this listing is sold, cancelled, or released."}
+                    : "Asking price must not exceed face amount. The face amount is reserved until sold, cancelled, or released."}
             </p>
             <button
               className="claims-button claims-submit"
-              disabled={!ready || !selected}
+              disabled={!ready || !selected || priceAboveFace}
             >
               List with Adena <span aria-hidden="true">&#8599;</span>
             </button>

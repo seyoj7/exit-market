@@ -18,6 +18,15 @@ export function toUgnot(value: string): string {
   );
 }
 
+export function assertListingPrice(amount: string, price: string): void {
+  positiveInteger(amount);
+  positiveInteger(price);
+  if (BigInt(price) > BigInt(amount))
+    throw new Error(
+      "Asking price cannot exceed the listed face amount (minimum discount: 0%).",
+    );
+}
+
 export function formatGnot(value: string): string {
   const signedAmount = BigInt(value);
   const amount = signedAmount < BigInt(0) ? -signedAmount : signedAmount;

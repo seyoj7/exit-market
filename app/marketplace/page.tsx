@@ -30,7 +30,7 @@ export default function MarketplacePage() {
     search.trim() !== "" || maturityFilter !== "all" || minimumDiscount !== "0";
   const listings = snapshot?.listings ?? [];
   const available = listings.filter(
-    (l) => listingStatus(l, snapshot?.time) === "active",
+    (l) => listingStatus(l, snapshot?.time) === "active" && listingPricing(l)?.discount != null,
   );
   const visible = listings.filter((l) => {
     const status = listingStatus(l, snapshot?.time);
@@ -47,6 +47,7 @@ export default function MarketplacePage() {
           seconds <= BigInt(maturityFilter) * BigInt(86400))) &&
       (minimumDiscount === "0" ||
         (pricing !== null &&
+          pricing.discountBasisPoints !== null &&
           pricing.discountBasisPoints >= BigInt(minimumDiscount))) &&
       `claim #${l.claim} listing #${l.id}`.includes(search.trim().toLowerCase())
     );
@@ -236,7 +237,7 @@ export default function MarketplacePage() {
                             : "market-premium"
                         }
                       >
-                        {pricing?.discount ?? "Unavailable"}
+                        {pricing ? pricing.discount ?? "Above face value" : "Unavailable"}
                       </span>
                     </td>
                     <td>
@@ -279,10 +280,12 @@ export default function MarketplacePage() {
                       <div className="market-row-actions">
                         {status === "active" && !mine && (
                           <button
-                            disabled={!ready || !pricing}
+                            disabled={!ready || !pricing || pricing.discount === null}
                             title={
                               !account
                                 ? "Connect Adena to buy a claim"
+                                : pricing?.discount === null
+                                  ? "Asking price exceeds face value"
                                 : undefined
                             }
                             onClick={() =>

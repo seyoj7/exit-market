@@ -217,6 +217,9 @@ func CreateListing(cur realm, claimID, amount, price int64) int64 {
 	if price <= 0 {
 		panic("price must be positive")
 	}
+	if amount > 0 && price > amount {
+		panic("asking price cannot exceed claim face value")
+	}
 	if lastListingID == maxInt64 {
 		panic("listing ID space exhausted")
 	}

@@ -210,6 +210,8 @@ func exitMarketChainScenario(t *testing.T, restricted bool) {
 	until := strconv.FormatInt(maturity, 10)
 	requireSuccess(submit(alice, call(alice, "CreateLock", principal, until)))  // claim 2
 	requireSuccess(submit(alice, call(alice, "CreateLock", 10_000_000, until))) // claim 3
+	requireFailure(submit(alice, call(alice, "CreateListing", 0, "2", "50000000", "55000000")), "cannot exceed claim face value")
+	assertState("len(GetListings(0, 100)) == 0 && GetClaim(2).ReservedAmount == 0 && OutstandingPrincipal() == 110000000")
 	requireSuccess(submit(alice, call(alice, "CreateListing", 0, "2", "40000000", "36000000")))
 	requireSuccess(submit(alice, call(alice, "CreateListing", 0, "3", "10000000", "9000000")))
 	requireFailure(submit(alice, call(alice, "CreateListing", 0, "2", "61000000", "50000000")), "available claim principal")

@@ -1,4 +1,4 @@
-import { positiveInteger } from "./amounts.ts";
+import { assertListingPrice, positiveInteger } from "./amounts.ts";
 
 export const chain = {
   id: process.env.NEXT_PUBLIC_GNO_CHAIN_ID ?? "",
@@ -139,6 +139,7 @@ export function createCall(address: string, action: Action): Call {
       break;
     case "CreateListing":
       args = [action.claim, action.amount, action.price].map(positiveInteger);
+      assertListingPrice(action.amount, action.price);
       break;
     case "BuyListing":
       args = [positiveInteger(action.listing)];

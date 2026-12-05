@@ -20,7 +20,12 @@ const listings = state.listings.map((listing) => {
   assert.ok(metrics, `Listing ${listing.id} has invalid pricing data.`);
   const face = BigInt(listing.amount), ask = BigInt(listing.price);
   assert.equal(BigInt(metrics.grossGain) + ask, face);
-  verifyPercentage(metrics.discount, face - ask, face);
+  if (ask > face) {
+    assert.equal(metrics.discount, null, "Premium listings must not show a negative discount.");
+    assert.equal(metrics.discountBasisPoints, null);
+  } else {
+    verifyPercentage(metrics.discount, face - ask, face);
+  }
   verifyPercentage(metrics.grossReturn, face - ask, ask);
   const seconds = remainingSeconds(listing.maturity, state.time);
   assert.notEqual(seconds, null);

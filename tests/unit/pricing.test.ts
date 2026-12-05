@@ -21,7 +21,8 @@ test("preserves exact ugnot and int64 limits above JavaScript's safe integer ran
 test("handles face-price parity, premiums and signed fractional GNOT", () => {
   assert.equal(listingPricing({ amount: "1000000", price: "1000000" })?.discount, "0.00%");
   const premium = listingPricing({ amount: "1000000", price: "1100000" });
-  assert.equal(premium?.discount, "-10.00%");
+  assert.equal(premium?.discount, null);
+  assert.equal(premium?.discountBasisPoints, null);
   assert.equal(premium?.grossReturn, "-9.09%");
   assert.equal(formatGnot(premium!.grossGain), "-0.1");
   assert.equal(formatGnot("-1000001"), "-1.000001");
@@ -29,8 +30,8 @@ test("handles face-price parity, premiums and signed fractional GNOT", () => {
 
 test("truncates recurring and sub-basis-point percentages toward zero", () => {
   assert.equal(listingPricing({ amount: "3", price: "2" })?.discount, "33.33%");
-  assert.equal(listingPricing({ amount: "3000000", price: "3000001" })?.discount, "-0.00%");
-  assert.equal(listingPricing({ amount: "20001", price: "19001" })!.discountBasisPoints < BigInt(500), true, "a discount just below 5% must not pass a 5% filter");
+  assert.equal(listingPricing({ amount: "3000000", price: "3000001" })?.discount, null);
+  assert.equal(listingPricing({ amount: "20001", price: "19001" })?.discountBasisPoints, BigInt(499), "a discount just below 5% must not pass a 5% filter");
 });
 
 test("unavailable, malformed, nonpositive and oversized pricing never yields invented metrics", () => {

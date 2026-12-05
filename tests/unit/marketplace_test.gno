@@ -97,6 +97,25 @@ func TestListingGuardsAndReservations(cur realm, t *testing.T) {
 	checkConservation(t)
 }
 
+func TestListingPriceBounds(cur realm, t *testing.T) {
+	resetState()
+	testing.SetRealm(testing.NewUserRealm(alice))
+	attachDeposit(100)
+	CreateLock(cross(cur), time.Now().Unix()+100)
+	testing.SetOriginSend(nil)
+	expectPanic(t, "cannot exceed claim face value", func() { CreateListing(cross(cur), 1, 50, 55) })
+	if lastListingID != 0 || GetClaim(1).ReservedAmount != 0 {
+		t.Fatal("premium listing changed reservations or allocated an ID")
+	}
+	CreateListing(cross(cur), 1, 50, 50) // A zero-percent discount is allowed.
+	expectPanic(t, "cannot exceed claim face value", func() { CreateListing(cross(cur), 1, 1, 2) })
+	if lastListingID != 1 || GetClaim(1).ReservedAmount != 50 || GetListing(1).Price != 50 {
+		t.Fatal("rejected premium listing changed an existing listing")
+	}
+	CancelListing(cross(cur), 1)
+	checkConservation(t)
+}
+
 func TestPurchasePaymentsAndDuplicate(cur realm, t *testing.T) {
 	resetState()
 	testing.SetRealm(testing.NewUserRealm(alice))
