@@ -1,6 +1,28 @@
 .marketplace-page {
   margin-top: 28px;
 }
+.market-analytics-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 24px 20px;
+}
+.market-analytics-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.market-analytics-filters select {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--text);
+}
 .market-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

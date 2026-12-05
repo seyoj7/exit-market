@@ -1,5 +1,5 @@
 // This test runs inside the pinned official Gno integration package via
-// scripts/test-chain.mjs. Keys are random, in memory,
+// tests/scripts/test-chain.mjs. Keys are random, in memory,
 // and funded only by the isolated local genesis. No public network is contacted.
 package integration
 

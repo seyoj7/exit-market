@@ -8,8 +8,10 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test:activity": "node --conditions=react-server --test tests/unit/activity.test.ts",
-    "test:chain": "node scripts/test-chain.mjs",
-    "test:realm": "node scripts/test-realm.mjs"
+    "test:pricing": "node --test tests/unit/pricing.test.ts",
+    "test:pricing:live": "node --env-file=.env --conditions=react-server tests/scripts/verify-pricing.mjs",
+    "test:chain": "node tests/scripts/test-chain.mjs",
+    "test:realm": "node tests/scripts/test-realm.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

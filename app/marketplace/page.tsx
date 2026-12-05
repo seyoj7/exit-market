@@ -3,22 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import { formatGnot } from "@/app/lib/amounts";
+import {
+  formatTimeRemaining,
+  listingPricing,
+  remainingSeconds,
+} from "@/app/lib/pricing";
 import type { Listing } from "@/types/chain";
 import { useMarketSession } from "../components/market-context";
 import "./page.css";
 
-function listingStatus(listing: Listing, now: bigint) {
-  return listing.status === "active" && BigInt(listing.maturity) <= now
-    ? "expired"
-    : listing.status;
-}
-
-function discount(listing: Listing) {
-  const basisPoints =
-    ((BigInt(listing.amount) - BigInt(listing.price)) * BigInt(10000)) /
-    BigInt(listing.amount);
-  const absolute = basisPoints < BigInt(0) ? -basisPoints : basisPoints;
-  return `${basisPoints < BigInt(0) ? "-" : ""}${absolute / BigInt(100)}.${(absolute % BigInt(100)).toString().padStart(2, "0")}%`;
+function listingStatus(listing: Listing, chainTime: string | undefined) {
+  if (listing.status !== "active") return listing.status;
+  const seconds = remainingSeconds(listing.maturity, chainTime);
+  if (seconds === null) return "unavailable";
+  return seconds === BigInt(0) ? "expired" : "active";
 }
 
 export default function MarketplacePage() {
@@ -26,18 +24,30 @@ export default function MarketplacePage() {
     useMarketSession();
   const [filter, setFilter] = useState("available");
   const [search, setSearch] = useState("");
-  const now = snapshot
-    ? BigInt(Math.floor(Date.parse(snapshot.time) / 1000))
-    : BigInt(0);
+  const [maturityFilter, setMaturityFilter] = useState("all");
+  const [minimumDiscount, setMinimumDiscount] = useState("0");
+  const hasFilters =
+    search.trim() !== "" || maturityFilter !== "all" || minimumDiscount !== "0";
   const listings = snapshot?.listings ?? [];
-  const available = listings.filter((l) => listingStatus(l, now) === "active");
+  const available = listings.filter(
+    (l) => listingStatus(l, snapshot?.time) === "active",
+  );
   const visible = listings.filter((l) => {
-    const status = listingStatus(l, now);
+    const status = listingStatus(l, snapshot?.time);
+    const seconds = remainingSeconds(l.maturity, snapshot?.time);
+    const pricing = listingPricing(l);
     const matches =
       filter === "all" ||
       (filter === "available" ? status === "active" : status !== "active");
     return (
       matches &&
+      (maturityFilter === "all" ||
+        (seconds !== null &&
+          seconds > BigInt(0) &&
+          seconds <= BigInt(maturityFilter) * BigInt(86400))) &&
+      (minimumDiscount === "0" ||
+        (pricing !== null &&
+          pricing.discountBasisPoints >= BigInt(minimumDiscount))) &&
       `claim #${l.claim} listing #${l.id}`.includes(search.trim().toLowerCase())
     );
   });
@@ -134,6 +144,32 @@ export default function MarketplacePage() {
             />
           </label>
         </div>
+        <div className="market-analytics-filters">
+          <label>
+            Maturity
+            <select
+              value={maturityFilter}
+              onChange={(e) => setMaturityFilter(e.target.value)}
+            >
+              <option value="all">All maturities</option>
+              <option value="7">Within 7 days</option>
+              <option value="30">Within 30 days</option>
+              <option value="90">Within 90 days</option>
+            </select>
+          </label>
+          <label>
+            Minimum discount
+            <select
+              value={minimumDiscount}
+              onChange={(e) => setMinimumDiscount(e.target.value)}
+            >
+              <option value="0">Any price</option>
+              <option value="500">5%</option>
+              <option value="1000">10%</option>
+              <option value="2000">20%</option>
+            </select>
+          </label>
+        </div>
         <div className="table-wrap">
           <table>
             <thead>
@@ -142,6 +178,7 @@ export default function MarketplacePage() {
                 <th scope="col">FACE VALUE</th>
                 <th scope="col">ASKING PRICE</th>
                 <th scope="col">DISCOUNT</th>
+                <th scope="col">GROSS GAIN / RETURN</th>
                 <th scope="col">MATURITY</th>
                 <th scope="col">STATUS</th>
                 <th scope="col">ACTION</th>
@@ -149,10 +186,10 @@ export default function MarketplacePage() {
             </thead>
             <tbody>
               {visible.map((l) => {
-                const status = listingStatus(l, now);
+                const status = listingStatus(l, snapshot?.time);
                 const mine = l.seller === account?.address;
-                const seconds = BigInt(l.maturity) - now;
-                const days = (seconds + BigInt(86399)) / BigInt(86400);
+                const seconds = remainingSeconds(l.maturity, snapshot?.time);
+                const pricing = listingPricing(l);
                 return (
                   <tr key={l.id}>
                     <td>
@@ -180,37 +217,57 @@ export default function MarketplacePage() {
                       </div>
                     </td>
                     <td>
-                      <strong>{formatGnot(l.amount)}</strong>{" "}
+                      <strong>
+                        {pricing ? formatGnot(l.amount) : "Unavailable"}
+                      </strong>{" "}
                       <span className="market-unit">GNOT</span>
                     </td>
                     <td>
-                      <strong>{formatGnot(l.price)}</strong>{" "}
+                      <strong>
+                        {pricing ? formatGnot(l.price) : "Unavailable"}
+                      </strong>{" "}
                       <span className="market-unit">GNOT</span>
                     </td>
                     <td>
                       <span
                         className={
-                          BigInt(l.price) <= BigInt(l.amount)
+                          pricing && BigInt(pricing.grossGain) >= BigInt(0)
                             ? "market-discount"
                             : "market-premium"
                         }
                       >
-                        {discount(l)}
+                        {pricing?.discount ?? "Unavailable"}
                       </span>
                     </td>
                     <td>
+                      <strong>
+                        {pricing
+                          ? `${formatGnot(pricing.grossGain)} GNOT`
+                          : "Unavailable"}
+                      </strong>
+                      <small className="market-cell-note">
+                        {pricing
+                          ? `${pricing.grossReturn} on asking price, before fees`
+                          : "Pricing data unavailable"}
+                      </small>
+                    </td>
+                    <td>
                       <span>
-                        {new Date(Number(l.maturity) * 1000).toLocaleDateString(
-                          undefined,
-                          { day: "numeric", month: "short", year: "numeric" },
-                        )}
+                        {seconds === null ||
+                        !Number.isFinite(
+                          new Date(Number(l.maturity) * 1000).getTime(),
+                        )
+                          ? "Unavailable"
+                          : new Date(
+                              Number(l.maturity) * 1000,
+                            ).toLocaleDateString(undefined, {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}
                       </span>
                       <small className="market-cell-note">
-                        {seconds <= BigInt(0)
-                          ? "Maturity reached"
-                          : seconds < BigInt(86400)
-                            ? "Less than a day"
-                            : `${days} days remaining`}
+                        {formatTimeRemaining(seconds)}
                       </small>
                     </td>
                     <td>
@@ -222,7 +279,7 @@ export default function MarketplacePage() {
                       <div className="market-row-actions">
                         {status === "active" && !mine && (
                           <button
-                            disabled={!ready}
+                            disabled={!ready || !pricing}
                             title={
                               !account
                                 ? "Connect Adena to buy a claim"
@@ -302,7 +359,7 @@ export default function MarketplacePage() {
                 ? "Loading listings"
                 : !snapshot
                   ? "Listings unavailable"
-                  : search
+                  : hasFilters
                     ? "No matching listings"
                     : filter === "available"
                       ? "No available claims on this page"
@@ -313,8 +370,8 @@ export default function MarketplacePage() {
                 ? "Reading the latest confirmed chain state."
                 : !snapshot
                   ? "Refresh the page data to try the connection again."
-                  : search
-                    ? "Try a different claim or listing ID."
+                  : hasFilters
+                    ? "Try a different claim ID, maturity or minimum discount."
                     : "Choose another filter, browse the next page, or list a claim of your own."}
             </p>
             {snapshot && (
@@ -351,9 +408,12 @@ export default function MarketplacePage() {
         </div>
       </section>
       <p className="market-price-note">
-        Discount compares the asking price with face value before gas and
-        storage costs. It is not an interest rate. Filters apply to the loaded
-        chain page.
+        Gross gain is face value minus asking price; discount divides that gain
+        by face value, while gross return divides it by asking price. All
+        figures are before gas and storage costs; returns are not annualized.
+        Percentages truncate toward zero to two decimals. Time remaining uses
+        the displayed chain block; refresh for updated timing. Filters apply to
+        the loaded chain page.
       </p>
     </div>
   );

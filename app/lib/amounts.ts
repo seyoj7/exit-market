@@ -19,11 +19,12 @@ export function toUgnot(value: string): string {
 }
 
 export function formatGnot(value: string): string {
-  const amount = BigInt(value);
+  const signedAmount = BigInt(value);
+  const amount = signedAmount < BigInt(0) ? -signedAmount : signedAmount;
   const whole = amount / BigInt(1000000);
   const fraction = (amount % BigInt(1000000))
     .toString()
     .padStart(6, "0")
     .replace(/0+$/, "");
-  return `${whole}${fraction ? `.${fraction}` : ""}`;
+  return `${signedAmount < BigInt(0) ? "-" : ""}${whole}${fraction ? `.${fraction}` : ""}`;
 }
