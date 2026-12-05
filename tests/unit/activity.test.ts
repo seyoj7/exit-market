@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mergeActivity } from "../../app/lib/activity.ts";
+import { mergeActivity, unresolvedActivity } from "../../app/lib/activity.ts";
 import type { ActivityOperation } from "../../types/activity.ts";
 
 process.env.NEXT_PUBLIC_GNO_CHAIN_ID = "onyx-1";
@@ -12,6 +12,19 @@ const account = "g1f2wn5rtnpk9gwfq4mnchd9ma9cpufywu8x6reu";
 const realm = process.env.NEXT_PUBLIC_GNO_REALM_PATH;
 const submittedAt = "2026-12-04T10:00:00Z";
 const block = { height: 100, time: submittedAt, chain_id: "onyx-1" };
+
+test("restored pending requests block only their owner until every outcome is checked", () => {
+  const pending: ActivityOperation = { id: "one", account, submittedAt, label: "Buy listing", state: "pending", hash: "ab".repeat(32) };
+  const restored: ActivityOperation[] = JSON.parse(JSON.stringify([pending, { ...pending, id: "two", hash: "cd".repeat(32) }]));
+  assert.equal(unresolvedActivity(restored, account).length, 2);
+  assert.equal(unresolvedActivity(restored, "different-wallet").length, 0);
+  const firstConfirmed = mergeActivity(restored, [{ ...pending, state: "confirmed" }]);
+  assert.deepEqual(unresolvedActivity(firstConfirmed, account).map((item) => item.id), ["two"]);
+  const allResolved = mergeActivity(firstConfirmed, [{ ...restored[1], state: "failed" }]);
+  assert.equal(unresolvedActivity(allResolved, account).length, 0);
+  assert.equal(unresolvedActivity([{ ...pending, hash: undefined, state: "signature" }], account).length, 1);
+  assert.equal(unresolvedActivity([{ ...pending, hash: undefined, state: "rejected" }], account).length, 0);
+});
 
 function row(index: number, caller = account, success = true) {
   return {

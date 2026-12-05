@@ -30,22 +30,38 @@ export default function Wallet({ busy, onAccountChange }: WalletProps) {
     let active = true;
     let checking = false;
     let refreshRequested = false;
+    let queued = false;
+    let revision = 0;
     const check = async (forceRefresh = false) => {
       refreshRequested ||= forceRefresh;
-      if (checking || !window.adena || !current.current) return;
+      if (forceRefresh) revision++;
+      if (checking) {
+        queued ||= forceRefresh;
+        return;
+      }
+      if (!current.current) return;
+      if (!window.adena) {
+        current.current = null;
+        setAccount(null);
+        onAccountChange(null);
+        setError("Adena is unavailable. Reconnect your wallet.");
+        return;
+      }
       checking = true;
+      const version = revision;
+      const force = refreshRequested;
+      refreshRequested = false;
       try {
         const next = await getAccount(window.adena);
-        if (!active || !current.current) return;
-        if (refreshRequested || next.address !== current.current.address) {
-          refreshRequested = false;
+        if (!active || !current.current || version !== revision) return;
+        if (force || next.address !== current.current.address) {
           current.current = next;
           setAccount(next);
           setError("");
           onAccountChange(next);
         }
       } catch (e) {
-        if (active) {
+        if (active && version === revision) {
           current.current = null;
           setAccount(null);
           onAccountChange(null);
@@ -53,6 +69,10 @@ export default function Wallet({ busy, onAccountChange }: WalletProps) {
         }
       } finally {
         checking = false;
+        if (active && queued) {
+          queued = false;
+          void check();
+        }
       }
     };
     const changed = () => {

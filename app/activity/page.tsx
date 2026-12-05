@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMarketSession } from "../components/market-context";
-import { chain, transactionHash } from "@/app/lib/wallet";
+import { transactionUrl } from "@/app/lib/wallet";
 import { useActivity } from "@/app/hooks/use-activity";
 import "./page.css";
 
@@ -170,7 +170,7 @@ export default function ActivityPage() {
                         {item.state === "pending" && item.hash && (
                           <button
                             disabled={checking}
-                            onClick={() => void confirm(item.hash!, item.label)}
+                            onClick={() => void confirm(item.hash!)}
                           >
                             {checking
                               ? "Checking confirmation..."
@@ -181,7 +181,7 @@ export default function ActivityPage() {
                           item.state === "failed") &&
                           item.hash && (
                             <a
-                              href={`${chain.rpc.replace(/\/$/, "")}/tx?hash=${encodeURIComponent(transactionHash(item.hash).base64)}`}
+                              href={transactionUrl(item.hash)}
                               target="_blank"
                               rel="noreferrer"
                             >

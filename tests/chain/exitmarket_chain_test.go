@@ -40,15 +40,16 @@ func TestExitMarketChain(t *testing.T) {
 func exitMarketChainScenario(t *testing.T, restricted bool) {
 	const principal int64 = 100_000_000
 	const fee int64 = 1_000_000
-	alice, bob := secp256k1.GenPrivKey(), secp256k1.GenPrivKey()
+	alice, bob, charlie := secp256k1.GenPrivKey(), secp256k1.GenPrivKey(), secp256k1.GenPrivKey()
 	cfg := TestingMinimalNodeConfig(gnoenv.RootDir())
 	cfg.TMConfig.Consensus.CreateEmptyBlocks = true
 	gen := cfg.Genesis.AppState.(gnoland.GnoGenesisState)
 	gen.Balances = []gnoland.Balance{
 		{Address: alice.PubKey().Address(), Amount: std.MustParseCoins("1000000000000ugnot")},
 		{Address: bob.PubKey().Address(), Amount: std.MustParseCoins("1000000000000ugnot")},
+		{Address: charlie.PubKey().Address(), Amount: std.MustParseCoins("1000000000000ugnot")},
 	}
-	gen.Auth.Params.UnrestrictedAddrs = []crypto.Address{alice.PubKey().Address(), bob.PubKey().Address()}
+	gen.Auth.Params.UnrestrictedAddrs = []crypto.Address{alice.PubKey().Address(), bob.PubKey().Address(), charlie.PubKey().Address()}
 	gen.VM.Params.SysNamesPkgPath = "" // Isolated chain has no namespace registry.
 	gen.VM.Params.SysCLAPkgPath = ""   // Isolated chain has no CLA realm.
 	if restricted {
@@ -81,7 +82,7 @@ func exitMarketChainScenario(t *testing.T, restricted bool) {
 		out := string(query("vm/qeval", []byte(exitRealm+"."+expr)))
 		require.Equal(t, "(true bool)", out, "state assertion %s", expr)
 	}
-	submit := func(key crypto.PrivKey, msgs ...std.Msg) *ctypes.ResultBroadcastTxCommit {
+	signed := func(key crypto.PrivKey, msgs ...std.Msg) []byte {
 		t.Helper()
 		acc := queryBaseAccount(t, cli, key.PubKey().Address())
 		tx := std.Tx{Msgs: msgs, Fee: std.NewFee(200_000_000, std.NewCoin("ugnot", fee))}
@@ -90,7 +91,11 @@ func exitMarketChainScenario(t *testing.T, restricted bool) {
 		sig, err := key.Sign(bytesToSign)
 		require.NoError(t, err)
 		tx.Signatures = []std.Signature{{PubKey: key.PubKey(), Signature: sig}}
-		res, err := cli.BroadcastTxCommit(ctx, amino.MustMarshal(tx))
+		return amino.MustMarshal(tx)
+	}
+	submit := func(key crypto.PrivKey, msgs ...std.Msg) *ctypes.ResultBroadcastTxCommit {
+		t.Helper()
+		res, err := cli.BroadcastTxCommit(ctx, signed(key, msgs...))
 		require.NoError(t, err)
 		require.NoError(t, res.CheckTx.Error, "CheckTx: %s", res.CheckTx.Log)
 		t.Logf("local tx height=%d hash=%X success=%t", res.Height, res.Hash, res.DeliverTx.Error == nil)
@@ -246,4 +251,71 @@ func exitMarketChainScenario(t *testing.T, restricted bool) {
 	require.Zero(t, balance(realmAddr))
 	assertState("OutstandingPrincipal() == 0 && GetClaim(2).RemainingAmount == 0 && GetClaim(3).RemainingAmount == 0 && GetClaim(4).RemainingAmount == 0")
 	t.Log("verified partial 40-for-36 and full 10-for-9 sales, payment/ownership conservation, multi-message rollback and expiry release/redemption")
+
+	// Insufficient bank funds must never allocate a claim or consume backing.
+	poorBefore := balance(charlie.PubKey().Address())
+	res, err := cli.BroadcastTxCommit(ctx, signed(charlie, call(charlie, "CreateLock", poorBefore, strconv.FormatInt(maturity+100, 10))))
+	require.NoError(t, err)
+	require.True(t, res.CheckTx.Error != nil || res.DeliverTx.Error != nil, "principal plus fees exceeds the wallet balance")
+	require.GreaterOrEqual(t, balance(charlie.PubKey().Address()), poorBefore-fee, "failed funding may charge gas, never principal")
+	require.LessOrEqual(t, balance(charlie.PubKey().Address()), poorBefore)
+	require.Zero(t, balance(realmAddr))
+	assertState("OutstandingPrincipal() == 0 && len(ListClaims(0, 100)) == 4")
+
+	// Independently signed transactions from distinct buyers compete for one
+	// listing. Launch both broadcasts before waiting for either result.
+	status, err = cli.Status(ctx, nil)
+	require.NoError(t, err)
+	maturity = status.SyncInfo.LatestBlockTime.Unix() + 20
+	requireSuccess(submit(alice, call(alice, "CreateLock", principal, strconv.FormatInt(maturity, 10)))) // claim 5
+	requireSuccess(submit(alice, call(alice, "CreateListing", 0, "5", "40000000", "36000000")))          // listing 4
+	sellerBefore = balance(alice.PubKey().Address())
+	storageBefore = balance(storageAddr)
+	beforeBuy := map[string]int64{}
+	type outcome struct {
+		buyer  crypto.PrivKey
+		result *ctypes.ResultBroadcastTxCommit
+		err    error
+	}
+	results := make(chan outcome, 2)
+	start := make(chan struct{})
+	for _, buyer := range []crypto.PrivKey{bob, charlie} {
+		beforeBuy[buyer.PubKey().Address().String()] = balance(buyer.PubKey().Address())
+		encoded := signed(buyer, call(buyer, "BuyListing", 36_000_000, "4"))
+		go func(key crypto.PrivKey, tx []byte) {
+			<-start
+			result, err := cli.BroadcastTxCommit(ctx, tx)
+			results <- outcome{key, result, err}
+		}(buyer, encoded)
+	}
+	close(start)
+	var winner crypto.PrivKey
+	wins := 0
+	for i := 0; i < 2; i++ {
+		out := <-results
+		require.NoError(t, out.err)
+		require.NoError(t, out.result.CheckTx.Error)
+		t.Logf("competing purchase height=%d success=%t", out.result.Height, out.result.DeliverTx.Error == nil)
+		if out.result.DeliverTx.Error == nil {
+			wins++
+			winner = out.buyer
+		} else {
+			requireFailure(out.result, "not active")
+			require.Equal(t, beforeBuy[out.buyer.PubKey().Address().String()]-fee, balance(out.buyer.PubKey().Address()), "loser payment must be refunded")
+		}
+	}
+	require.Equal(t, 1, wins, "only one competing buyer may settle")
+	require.Equal(t, sellerBefore+36_000_000, balance(alice.PubKey().Address()), "seller paid exactly once")
+	require.Equal(t, principal, balance(realmAddr))
+	require.Equal(t, beforeBuy[winner.PubKey().Address().String()]-36_000_000-fee-(balance(storageAddr)-storageBefore), balance(winner.PubKey().Address()))
+	assertState(fmt.Sprintf("GetListing(4).Status == ListingSold && GetListing(4).Buyer == address(%q) && GetClaim(6).Owner == address(%q) && GetClaim(6).RemainingAmount == 40000000 && GetClaim(5).RemainingAmount == 60000000 && GetClaim(5).ReservedAmount == 0 && OutstandingPrincipal() == 100000000 && len(ListClaims(0, 100)) == 6", winner.PubKey().Address().String(), winner.PubKey().Address().String()))
+	require.Eventually(t, func() bool {
+		s, err := cli.Status(ctx, nil)
+		return err == nil && s.SyncInfo.LatestBlockTime.Unix() >= maturity
+	}, 40*time.Second, 200*time.Millisecond)
+	requireSuccess(submit(alice, call(alice, "Redeem", 0, "5")))
+	requireSuccess(submit(winner, call(winner, "Redeem", 0, "6")))
+	require.Zero(t, balance(realmAddr))
+	assertState("OutstandingPrincipal() == 0 && GetClaim(5).RemainingAmount == 0 && GetClaim(6).RemainingAmount == 0")
+	t.Log("verified insufficient balance rejection, competing buyers, single seller payout, loser refund, conserved backing and final redemption")
 }

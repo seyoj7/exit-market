@@ -4,19 +4,18 @@ import { createContext, useContext } from "react";
 import type { Snapshot } from "@/types/chain";
 import type { Account, Action } from "@/app/lib/wallet";
 
-import type { ActivityOperation as Operation } from "@/types/activity";
-export type { ActivityOperation as Operation } from "@/types/activity";
+import type { ActivityOperation } from "@/types/activity";
 
-export type MarketSession = {
+type MarketSession = {
   account: Account | null;
   snapshot: Snapshot | null;
   loading: boolean;
   ready: boolean;
   submit: (action: Action, label: string) => Promise<void>;
   refresh: (claimsCursor?: string, listingsCursor?: string) => Promise<void>;
-  operations: Operation[];
+  operations: ActivityOperation[];
   checking: boolean;
-  confirm: (hash: string, label: string) => Promise<void>;
+  confirm: (hash: string) => Promise<void>;
 };
 
 export const MarketContext = createContext<MarketSession | null>(null);

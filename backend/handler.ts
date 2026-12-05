@@ -1,37 +1,22 @@
 import "server-only";
 import { snapshot, transaction } from "./rpc.ts";
 import { history } from "./history.ts";
+import { accountAddress, integer, RequestError } from "./validation.ts";
 
 export async function handleChainRequest(params: URLSearchParams) {
   try {
     const hash = params.get("hash");
     if (hash) return Response.json(await transaction(hash));
     const account = params.get("account");
-    if (account && !/^g1[023456789acdefghjklmnpqrstuvwxyz]{38}$/.test(account))
-      return Response.json(
-        { error: "Invalid account address." },
-        { status: 400 },
-      );
+    if (account && !accountAddress(account))
+      throw new RequestError("Invalid account address.");
     if (params.get("history") === "1") {
-      if (!account)
-        return Response.json(
-          { error: "A wallet address is required." },
-          { status: 400 },
-        );
-      const cursor = params.get("before");
-      const parts = cursor?.split(":").map(Number);
-      if (
-        cursor &&
-        (!/^\d{1,10}:\d{1,10}$/.test(cursor) ||
-          !parts ||
-          parts[0] < 1 ||
-          parts.some((part) => part > 2147483647))
-      )
-        return Response.json(
-          { error: "Invalid history cursor." },
-          { status: 400 },
-        );
-      return Response.json(await history(account, cursor));
+      if (!account) throw new RequestError("A wallet address is required.");
+      return Response.json(await history(account, params.get("before")));
+    }
+    for (const name of ["claims", "listings"]) {
+      if (!integer(params.get(name) ?? "0"))
+        throw new RequestError("Invalid page cursor.");
     }
     return Response.json(
       await snapshot(
@@ -46,7 +31,7 @@ export async function handleChainRequest(params: URLSearchParams) {
         error:
           error instanceof Error ? error.message : "Unable to query testnet.",
       },
-      { status: 502 },
+      { status: error instanceof RequestError ? 400 : 502 },
     );
   }
 }

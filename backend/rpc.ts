@@ -3,8 +3,16 @@ import "server-only";
 import { chain, validateConfig } from "./config.ts";
 import { executionSucceeded, transactionHash } from "./values.ts";
 import type { Snapshot } from "../types/chain.ts";
+import {
+  bankBalance,
+  blockTime,
+  claimsPage,
+  integer,
+  listingsPage,
+  record,
+} from "./validation.ts";
 
-export class RpcError extends Error {
+class RpcError extends Error {
   rpcData: string;
   constructor(message: string, data = "") {
     super(message);
@@ -12,7 +20,7 @@ export class RpcError extends Error {
   }
 }
 
-export async function rpc<T>(
+async function rpc<T>(
   method: string,
   params: Record<string, unknown> = {},
 ): Promise<T> {
@@ -27,11 +35,14 @@ export async function rpc<T>(
   if (!response.ok)
     throw new Error(`Testnet RPC returned HTTP ${response.status}.`);
   const body = await response.json();
-  if (body.error)
+  if (!record(body)) throw new Error("Invalid RPC response.");
+  if (body.error) {
+    const error = record(body.error) ? body.error : {};
     throw new RpcError(
-      body.error.message ?? "RPC request failed",
-      String(body.error.data ?? ""),
+      typeof error.message === "string" ? error.message : "RPC request failed",
+      String(error.data ?? ""),
     );
+  }
   if (!body.result) throw new Error("Testnet RPC returned no result.");
   return body.result as T;
 }
@@ -49,6 +60,12 @@ export async function network() {
     throw new Error(`RPC network mismatch: expected ${chain.id}.`);
   if (result.sync_info.catching_up)
     throw new Error("Testnet RPC is still syncing. Try again later.");
+  if (
+    result.sync_info.catching_up !== false ||
+    !integer(result.sync_info.latest_block_height, true) ||
+    !blockTime(result.sync_info.latest_block_time)
+  )
+    throw new Error("Invalid testnet block information.");
   return result.sync_info;
 }
 
@@ -75,10 +92,16 @@ async function query(path: string, data: string, height: string) {
 
 export function decodeStringResult(json: string): string {
   const parsed = JSON.parse(json);
-  const results = Array.isArray(parsed) ? parsed : parsed.results;
-  const value = results?.[0]?.V;
+  const results = Array.isArray(parsed)
+    ? parsed
+    : record(parsed)
+      ? parsed.results
+      : undefined;
+  if (!Array.isArray(results))
+    throw new Error("Unexpected realm query response.");
+  const value = results[0]?.V;
   if (
-    results?.length !== 1 ||
+    results.length !== 1 ||
     value?.["@type"] !== "/gno.StringValue" ||
     typeof value.value !== "string"
   )
@@ -90,11 +113,7 @@ export function decodeStringResult(json: string): string {
 // queries. All numeric fields are serialized as strings, preserving int64 values.
 // No user-provided Gno source is accepted by the server route.
 export function pageExpression(kind: "claims" | "listings", cursor: string) {
-  if (
-    !/^\d{1,19}$/.test(cursor) ||
-    BigInt(cursor) > BigInt("9223372036854775807")
-  )
-    throw new Error("Invalid page cursor.");
+  if (!integer(cursor)) throw new Error("Invalid page cursor.");
   const fields =
     kind === "claims"
       ? {
@@ -128,6 +147,8 @@ export async function snapshot(
   claimsCursor: string,
   listingsCursor: string,
 ): Promise<Snapshot> {
+  const claimsExpression = pageExpression("claims", claimsCursor);
+  const listingsExpression = pageExpression("listings", listingsCursor);
   const state = await network();
   const height = state.latest_block_height;
   const meta = JSON.parse(await query("vm/qpkgmeta_json", chain.realm, height));
@@ -141,34 +162,25 @@ export async function snapshot(
     );
   const [claimsRaw, listingsRaw, principal, escrow, balanceRaw] =
     await Promise.all([
-      evaluate(pageExpression("claims", claimsCursor)),
-      evaluate(pageExpression("listings", listingsCursor)),
+      evaluate(claimsExpression),
+      evaluate(listingsExpression),
       evaluate("idString(OutstandingPrincipal())"),
       evaluate("idString(EscrowBalance())"),
       account
         ? query(`bank/balances/${account}`, "", height)
         : Promise.resolve(null),
     ]);
-  const claims = JSON.parse(claimsRaw);
-  const listings = JSON.parse(listingsRaw);
+  const claims = claimsPage(JSON.parse(claimsRaw), claimsCursor);
+  const listings = listingsPage(JSON.parse(listingsRaw), listingsCursor);
   if (
-    !Array.isArray(claims) ||
-    !Array.isArray(listings) ||
-    !/^\d+$/.test(principal) ||
-    !/^\d+$/.test(escrow)
+    !integer(principal) ||
+    !integer(escrow) ||
+    BigInt(escrow) < BigInt(principal) ||
+    claims.reduce((sum, claim) => sum + BigInt(claim.amount), BigInt(0)) >
+      BigInt(principal)
   )
     throw new Error("Invalid realm data.");
-  let balance: string | null = null;
-  if (balanceRaw !== null) {
-    const coins = JSON.parse(balanceRaw);
-    if (typeof coins !== "string")
-      throw new Error("Invalid bank balance response.");
-    balance =
-      coins
-        .split(",")
-        .map((c) => /^(\d+)ugnot$/.exec(c.trim())?.[1])
-        .find(Boolean) ?? "0";
-  }
+  const balance = balanceRaw === null ? null : bankBalance(balanceRaw);
   return {
     height,
     time: state.latest_block_time,
@@ -183,19 +195,18 @@ export async function snapshot(
 }
 
 export async function transaction(hash: string) {
+  const requested = transactionHash(hash);
   await network();
   try {
     const result = await rpc<{
       height: string;
       hash: string;
       tx_result: Record<string, unknown>;
-    }>("tx", { hash: transactionHash(hash).base64, prove: false });
-    if (
-      !result.tx_result ||
-      !/^\d+$/.test(result.height) ||
-      BigInt(result.height) < BigInt(1)
-    )
+    }>("tx", { hash: requested.base64, prove: false });
+    if (!record(result.tx_result) || !integer(result.height, true))
       throw new Error("Invalid transaction inclusion response.");
+    if (transactionHash(result.hash).hex !== requested.hex)
+      throw new Error("RPC returned a different transaction hash.");
     const execution = (result.tx_result.ResponseBase ??
       result.tx_result) as Record<string, unknown>;
     if (!("Error" in execution || "error" in execution || "code" in execution))

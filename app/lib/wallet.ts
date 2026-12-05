@@ -41,15 +41,15 @@ export function transactionHash(value: string) {
   };
 }
 
-export type Account = { address: string; chainId: string; status?: string };
-export type WalletResponse<T> = {
+export type Account = { address: string; chainId: string };
+type WalletResponse<T> = {
   code: number;
   status: string;
   type?: string;
   message: string;
   data: T;
 };
-export type Call = {
+type Call = {
   type: "/vm.m_call";
   value: {
     caller: string;
@@ -84,6 +84,10 @@ export class WalletError extends Error {
     super(message);
     this.rejected = rejected;
   }
+}
+
+export function transactionUrl(hash: string): string {
+  return `${chain.rpc.replace(/\/$/, "")}/tx?hash=${encodeURIComponent(transactionHash(hash).base64)}`;
 }
 
 export function unwrap<T>(response: WalletResponse<T>): T {
@@ -165,9 +169,10 @@ export async function requestTransaction(
   wallet: Adena,
   expected: string,
   action: Action,
+  isCurrent: () => boolean = () => true,
 ): Promise<string> {
   const account = await getAccount(wallet);
-  if (account.address !== expected)
+  if (account.address !== expected || !isCurrent())
     throw new WalletError(
       "Wallet account changed. Refresh your assets before trying again.",
     );

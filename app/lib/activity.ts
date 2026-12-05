@@ -1,5 +1,16 @@
 import type { ActivityOperation } from "@/types/activity";
 
+export function unresolvedActivity(
+  operations: ActivityOperation[],
+  address: string | undefined,
+) {
+  return operations.filter(
+    (item) =>
+      item.account === address &&
+      (item.state === "pending" || item.state === "signature"),
+  );
+}
+
 export function mergeActivity(
   local: ActivityOperation[],
   history: ActivityOperation[],

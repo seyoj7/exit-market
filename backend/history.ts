@@ -2,6 +2,7 @@ import "server-only";
 
 import { chain, validateConfig } from "./config.ts";
 import { transactionHash } from "./values.ts";
+import { historyCursor } from "./validation.ts";
 import type { ActivityHistory } from "../types/activity.ts";
 
 const pageSize = 25;
@@ -60,15 +61,7 @@ export async function history(
   account: string,
   cursor: string | null,
 ): Promise<ActivityHistory> {
-  let before: { block_height: number; index: number } | null = null;
-  if (cursor) {
-    if (!/^\d{1,10}:\d{1,10}$/.test(cursor))
-      throw new Error("Invalid history cursor.");
-    const [height, index] = cursor.split(":").map(Number);
-    if (height < 1 || height > 2147483647 || index > 2147483647)
-      throw new Error("Invalid history cursor.");
-    before = { block_height: height, index };
-  }
+  const before = historyCursor(cursor);
   // Scope the caller and realm to the same message. Realm events also include
   // incoming sales made by a buyer, so sellers can see those transactions.
   const wallet = {

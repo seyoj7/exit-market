@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test:activity": "node --conditions=react-server --test tests/unit/activity.test.ts",
+    "test:security": "node --conditions=react-server --test tests/unit/wallet.test.ts tests/unit/rpc.test.ts tests/unit/transactions.test.ts",
     "test:pricing": "node --test tests/unit/pricing.test.ts",
     "test:pricing:live": "node --env-file=.env --conditions=react-server tests/scripts/verify-pricing.mjs",
     "test:chain": "node tests/scripts/test-chain.mjs",
