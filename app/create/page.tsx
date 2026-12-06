@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import GnotAmount from "../components/gnot-amount";
 import Link from "next/link";
 import { useMarketSession } from "../components/market-context";
 import "./page.css";
@@ -209,7 +210,7 @@ function LockForm() {
         <div className="lock-summary-amount">
           <span>REDEEMABLE PRINCIPAL</span>
           <strong>
-            {principal ? formatGnot(principal) : "\u2014"} <small>GNOT</small>
+            <GnotAmount value={principal} />
           </strong>
           <p>The amount locked is the amount redeemable.</p>
         </div>

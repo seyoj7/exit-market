@@ -3,11 +3,7 @@
 .tools
 .next
 .vercel
-node_modules
+node\*modules
 .env
-.env._
-!.env.example
 docs.txt
 BUILD_STATUS.md
-_.log
-\*.tsbuildinfo

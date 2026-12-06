@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import GnotAmount from "../components/gnot-amount";
 import Link from "next/link";
 import { formatGnot } from "@/app/lib/amounts";
 import {
@@ -30,7 +31,9 @@ export default function MarketplacePage() {
     search.trim() !== "" || maturityFilter !== "all" || minimumDiscount !== "0";
   const listings = snapshot?.listings ?? [];
   const available = listings.filter(
-    (l) => listingStatus(l, snapshot?.time) === "active" && listingPricing(l)?.discount != null,
+    (l) =>
+      listingStatus(l, snapshot?.time) === "active" &&
+      listingPricing(l)?.discount != null,
   );
   const visible = listings.filter((l) => {
     const status = listingStatus(l, snapshot?.time);
@@ -64,10 +67,7 @@ export default function MarketplacePage() {
         <article>
           <span>YOUR WALLET</span>
           <strong>
-            {snapshot?.balance != null
-              ? formatGnot(snapshot.balance)
-              : "\u2014"}{" "}
-            <small>GNOT</small>
+            <GnotAmount value={snapshot?.balance ?? null} />
           </strong>
           <small>
             {account ? "Available balance" : "Connect Adena to view balance"}
@@ -76,8 +76,7 @@ export default function MarketplacePage() {
         <article>
           <span>PROTOCOL ESCROW</span>
           <strong>
-            {snapshot ? formatGnot(snapshot.escrow) : "\u2014"}{" "}
-            <small>GNOT</small>
+            <GnotAmount value={snapshot?.escrow ?? null} />
           </strong>
           <small>Total held in the realm</small>
         </article>
@@ -237,7 +236,9 @@ export default function MarketplacePage() {
                             : "market-premium"
                         }
                       >
-                        {pricing ? pricing.discount ?? "Above face value" : "Unavailable"}
+                        {pricing
+                          ? (pricing.discount ?? "Above face value")
+                          : "Unavailable"}
                       </span>
                     </td>
                     <td>
@@ -280,13 +281,15 @@ export default function MarketplacePage() {
                       <div className="market-row-actions">
                         {status === "active" && !mine && (
                           <button
-                            disabled={!ready || !pricing || pricing.discount === null}
+                            disabled={
+                              !ready || !pricing || pricing.discount === null
+                            }
                             title={
                               !account
                                 ? "Connect Adena to buy a claim"
                                 : pricing?.discount === null
                                   ? "Asking price exceeds face value"
-                                : undefined
+                                  : undefined
                             }
                             onClick={() =>
                               void submit(
@@ -410,14 +413,6 @@ export default function MarketplacePage() {
           </div>
         </div>
       </section>
-      <p className="market-price-note">
-        Gross gain is face value minus asking price; discount divides that gain
-        by face value, while gross return divides it by asking price. All
-        figures are before gas and storage costs; returns are not annualized.
-        Percentages truncate toward zero to two decimals. Time remaining uses
-        the displayed chain block; refresh for updated timing. Filters apply to
-        the loaded chain page.
-      </p>
     </div>
   );
 }

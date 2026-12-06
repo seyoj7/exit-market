@@ -62,7 +62,7 @@
 .activity-panel {
   display: flex;
   flex-direction: column;
-  height: 900px;
+  max-height: 900px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -74,7 +74,7 @@
   flex-shrink: 0;
 }
 .activity-scroll {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;

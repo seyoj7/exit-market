@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import GnotAmount from "../components/gnot-amount";
 import Link from "next/link";
 import { useMarketSession } from "../components/market-context";
 import "./page.css";
@@ -142,8 +143,7 @@ function ClaimsContent({
           <article key={String(label)}>
             <span>{String(label)}</span>
             <strong>
-              {hasData ? formatGnot(String(value)) : "\u2014"}{" "}
-              <small>GNOT</small>
+              <GnotAmount value={hasData ? String(value) : null} />
             </strong>
             <p>{String(description)}</p>
           </article>

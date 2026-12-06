@@ -263,6 +263,19 @@ footer a {
   padding: 0 8px;
   color: var(--text-muted);
 }
+.footer-brand,
+.footer-github {
+  display: inline-flex;
+  align-items: center;
+}
+.footer-github:hover {
+  color: var(--text);
+}
+.footer-github:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
 @media (max-width: 1000px) {
   .workspace {
     margin-left: 190px;
@@ -326,9 +339,9 @@ footer a {
 }
 .navbar {
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
 }
 .navbar-inner {
+  position: relative;
   max-width: 1440px;
   min-height: 76px;
   margin: auto;
@@ -336,6 +349,28 @@ footer a {
   display: flex;
   align-items: center;
   gap: 42px;
+}
+.navbar-inner::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 48px;
+  right: 48px;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+@media (max-width: 1000px) {
+  .navbar-inner::after {
+    left: 28px;
+    right: 28px;
+  }
+}
+@media (max-width: 720px) {
+  .navbar-inner::after {
+    left: 18px;
+    right: 18px;
+  }
 }
 .navbar .brand {
   flex: none;
