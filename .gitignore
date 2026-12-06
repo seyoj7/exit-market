@@ -3,6 +3,7 @@
 .tools
 node_modules
 .env
+.vercel
 next-env.d.ts
 docs.txt
 BUILD_STATUS.md
