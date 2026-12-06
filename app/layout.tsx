@@ -5,7 +5,7 @@ import Dashboard from "./components/dashboard";
 export const metadata: Metadata = {
   title: "Exit Market",
   icons: {
-    icon: "/favicon.ico",
+    icon: { url: "/Logo%20v2.png", type: "image/png" },
   },
 };
 
