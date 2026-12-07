@@ -3,13 +3,11 @@ import { test } from "node:test";
 import { mergeActivity, unresolvedActivity } from "../../app/lib/activity.ts";
 import type { ActivityOperation } from "../../types/activity.ts";
 
-process.env.NEXT_PUBLIC_GNO_CHAIN_ID = "onyx-1";
-process.env.NEXT_PUBLIC_GNO_RPC_URL = "https://rpc.onyx.testnets.gno.land";
-process.env.NEXT_PUBLIC_GNO_REALM_PATH = "gno.land/r/test/exitmarket";
+import { chain } from "../../backend/config.ts";
 const { history } = await import("../../backend/history.ts");
 const { handleChainRequest } = await import("../../backend/handler.ts");
 const account = "g1f2wn5rtnpk9gwfq4mnchd9ma9cpufywu8x6reu";
-const realm = process.env.NEXT_PUBLIC_GNO_REALM_PATH;
+const realm = chain.realm;
 const submittedAt = "2026-12-04T10:00:00Z";
 const block = { height: 100, time: submittedAt, chain_id: "onyx-1" };
 

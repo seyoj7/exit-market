@@ -1,16 +1,9 @@
 import { assertListingPrice, positiveInteger } from "./amounts.ts";
 
-export const chain = {
-  id: process.env.NEXT_PUBLIC_GNO_CHAIN_ID ?? "",
-  rpc: process.env.NEXT_PUBLIC_GNO_RPC_URL ?? "",
-  realm: process.env.NEXT_PUBLIC_GNO_REALM_PATH ?? "",
-};
+import { chain } from "../../backend/config.ts";
+export { chain };
 
 function validateConfig() {
-  if (!chain.id || !chain.rpc || !chain.realm)
-    throw new WalletError(
-      "Set NEXT_PUBLIC_GNO_CHAIN_ID, NEXT_PUBLIC_GNO_RPC_URL and NEXT_PUBLIC_GNO_REALM_PATH in .env.",
-    );
   if (chain.id !== "onyx-1")
     throw new WalletError("Only Onyx testnet is supported.");
   const url = new URL(chain.rpc);

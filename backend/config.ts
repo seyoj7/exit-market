@@ -1,17 +1,15 @@
-import "server-only";
-
+// Public Onyx configuration shared by the backend and wallet.
 export const chain = {
-  id: process.env.NEXT_PUBLIC_GNO_CHAIN_ID ?? "",
-  rpc: process.env.NEXT_PUBLIC_GNO_RPC_URL ?? "",
-  realm: process.env.NEXT_PUBLIC_GNO_REALM_PATH ?? "",
+  id: "onyx-1",
+  rpc: "https://rpc.onyx.testnets.gno.land:443",
+  realm: "gno.land/r/g1y0pe2z3qpyk86yxk9hv8a6gkeu0dqcdqjp8v2a/v2/exitmarket",
 };
+
+export const indexerUrl =
+  "https://indexer.onyx.testnets.gno.land/graphql/query";
 
 // This release is testnet-only. Configuration cannot silently select mainnet.
 export function validateConfig() {
-  if (!chain.id || !chain.rpc || !chain.realm)
-    throw new Error(
-      "Set NEXT_PUBLIC_GNO_CHAIN_ID, NEXT_PUBLIC_GNO_RPC_URL and NEXT_PUBLIC_GNO_REALM_PATH in .env.",
-    );
   if (chain.id !== "onyx-1") throw new Error("Only Onyx testnet is supported.");
   const url = new URL(chain.rpc);
   if (url.protocol !== "https:" || url.username || url.password)

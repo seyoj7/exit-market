@@ -10,9 +10,9 @@ export default function Home() {
             <span /> THE CLAIM MARKET ON ONYX
           </div>
           <h1 id="overview-heading">
-            Locked GNOT.
+            Sell the claim.
             <br />
-            <span>Open possibilities.</span>
+            <span>Keep the maturity.</span>
           </h1>
           <p>
             Your tokens have a maturity date. Your plans don&apos;t have to.

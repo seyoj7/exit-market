@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-process.env.NEXT_PUBLIC_GNO_CHAIN_ID = "onyx-1";
-process.env.NEXT_PUBLIC_GNO_RPC_URL = "https://rpc.onyx.testnets.gno.land";
-process.env.NEXT_PUBLIC_GNO_REALM_PATH = "gno.land/r/test/exitmarket";
 const { transaction, pageExpression, network, decodeStringResult, snapshot } = await import("../../backend/rpc.ts");
 const { handleChainRequest } = await import("../../backend/handler.ts");
 const { executionSucceeded } = await import("../../backend/values.ts");

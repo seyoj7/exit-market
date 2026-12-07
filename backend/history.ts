@@ -1,6 +1,6 @@
 import "server-only";
 
-import { chain, validateConfig } from "./config.ts";
+import { chain, indexerUrl, validateConfig } from "./config.ts";
 import { transactionHash } from "./values.ts";
 import { historyCursor } from "./validation.ts";
 import type { ActivityHistory } from "../types/activity.ts";
@@ -25,10 +25,7 @@ async function query<T>(
   variables: Record<string, unknown>,
 ): Promise<T> {
   validateConfig();
-  const endpoint = new URL(
-    process.env.GNO_INDEXER_URL ||
-      "https://indexer.onyx.testnets.gno.land/graphql/query",
-  );
+  const endpoint = new URL(indexerUrl);
   if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password)
     throw new Error("Configure an HTTPS indexer URL without credentials.");
   const response = await fetch(endpoint, {

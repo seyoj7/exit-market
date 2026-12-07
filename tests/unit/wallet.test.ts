@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Adena, Action } from "../../app/lib/wallet.ts";
 
-process.env.NEXT_PUBLIC_GNO_CHAIN_ID = "onyx-1";
-process.env.NEXT_PUBLIC_GNO_RPC_URL = "https://rpc.onyx.testnets.gno.land";
-process.env.NEXT_PUBLIC_GNO_REALM_PATH = "gno.land/r/test/exitmarket";
+import { chain } from "../../backend/config.ts";
 const { connectWallet, getAccount, requestTransaction, createCall, transactionHash, unwrap, WalletError } = await import("../../app/lib/wallet.ts");
 const address = "g125em6arxsnj49vx35f0n0z34putv5ty3376fg5";
 const hash = "ab".repeat(32);
@@ -64,7 +62,7 @@ test("all wallet calls preserve integer ugnot and attach payment only when requi
     assert.deepEqual(call.value.args, args);
     assert.equal(call.value.send, send);
     assert.equal(call.value.caller, address);
-    assert.equal(call.value.pkg_path, process.env.NEXT_PUBLIC_GNO_REALM_PATH);
+    assert.equal(call.value.pkg_path, chain.realm);
     assert.equal(call.value.func, action.name);
   }
   for (const value of ["0", "-1", "0.1", "9223372036854775808", "1); panic(1)"]) {
