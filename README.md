@@ -98,7 +98,7 @@ The realm holds deposited GNOT and enforces ownership, reservations, settlement,
 
 | Item        | Reference                                                           |
 | ----------- | ------------------------------------------------------------------- |
-| Application | [exitmarket-five.vercel.app](https://exitmarket-five.vercel.app)    |
+| Application | [exitmarket-gno.vercel.app](https://exitmarket-gno.vercel.app)      |
 | Realm path  | `gno.land/r/g1y0pe2z3qpyk86yxk9hv8a6gkeu0dqcdqjp8v2a/v2/exitmarket` |
 | RPC         | `https://rpc.onyx.testnets.gno.land:443`                            |
 | Indexer     | `https://indexer.onyx.testnets.gno.land/graphql/query`              |
