@@ -471,11 +471,35 @@
   }
 }
 
-.claims-button{color:var(--accent-ink)}
-.claims-button:hover:not(:disabled){background:var(--accent-hover)}
-.claims-button-secondary,.claims-panel td .claims-button-secondary{background:var(--surface);color:var(--text-secondary)}
-.claims-button-secondary:hover:not(:disabled),.claims-panel td .claims-button-secondary:hover:not(:disabled){background:var(--surface-raised)}
-.claims-tabs button[aria-pressed=true],.claims-status.is-ready{background:var(--accent-soft);color:var(--accent)}
-.claims-status.is-closed{background:var(--info-soft);color:var(--info)}
-.claims-label-row button,.claims-create-link,.claims-empty a{color:var(--accent)}
-.claims-panel tbody tr:hover{background:var(--surface-raised)}
+.claims-button {
+  color: var(--accent-ink);
+}
+.claims-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.claims-button-secondary,
+.claims-panel td .claims-button-secondary {
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+.claims-button-secondary:hover:not(:disabled),
+.claims-panel td .claims-button-secondary:hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+.claims-tabs button[aria-pressed="true"],
+.claims-status.is-ready {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.claims-status.is-closed {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.claims-label-row button,
+.claims-create-link,
+.claims-empty a {
+  color: var(--accent);
+}
+.claims-panel tbody tr:hover {
+  background: var(--surface-raised);
+}
